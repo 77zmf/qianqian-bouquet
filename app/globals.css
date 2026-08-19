@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --ink: #09080c;
-  --pearl: #f5efeb;
-  --pearl-soft: #cbc1bf;
-  --blush: #d7a7b7;
-  --rose: #b77d92;
-  --champagne: #cab394;
+  --ink: #07070a;
+  --pearl: #f6f1ef;
+  --pearl-soft: #cec5c3;
+  --blush: #c99aaa;
+  --rose: #9f6d80;
+  --champagne: #baa98f;
 }
 
 * { box-sizing: border-box; }
@@ -29,9 +29,18 @@ button { font: inherit; }
   isolation: isolate;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 70% 51%, rgba(90, 49, 69, 0.24), transparent 34%),
-    radial-gradient(circle at 7% 2%, rgba(218, 188, 183, 0.08), transparent 22%),
-    linear-gradient(123deg, #07070a 0%, #0c0a0f 52%, #160e15 100%);
+    radial-gradient(ellipse at 73% 49%, rgba(102, 59, 76, 0.2), transparent 37%),
+    radial-gradient(circle at 7% 2%, rgba(228, 206, 198, 0.065), transparent 23%),
+    linear-gradient(123deg, #050508 0%, #0a090d 55%, #120c12 100%);
+}
+
+.atelier::before {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  content: "";
+  background: radial-gradient(ellipse at center, transparent 46%, rgba(0, 0, 0, 0.48) 100%);
+  pointer-events: none;
 }
 
 .atelier::after {
@@ -39,7 +48,7 @@ button { font: inherit; }
   inset: 14px;
   z-index: 10;
   content: "";
-  border: 1px solid rgba(245, 239, 235, 0.075);
+  border: 1px solid rgba(246, 241, 239, 0.07);
   pointer-events: none;
 }
 
@@ -47,7 +56,7 @@ button { font: inherit; }
   position: fixed;
   inset: 0;
   z-index: 9;
-  opacity: 0.14;
+  opacity: 0.09;
   pointer-events: none;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
   mix-blend-mode: soft-light;
@@ -66,8 +75,8 @@ button { font: inherit; }
   right: 5%;
   width: 37vw;
   height: 58vh;
-  opacity: 0.12;
-  background: #bd6f89;
+  opacity: 0.085;
+  background: #a8637d;
 }
 
 .atelier-glow--pearl {
@@ -145,7 +154,7 @@ button { font: inherit; }
 .atelier-copy {
   position: relative;
   z-index: 7;
-  width: min(39vw, 505px);
+  width: min(41vw, 520px);
   padding-top: clamp(86px, 14vh, 144px);
   pointer-events: none;
 }
@@ -175,7 +184,7 @@ h1 {
   font-size: clamp(70px, 7vw, 108px);
   font-weight: 300;
   line-height: 0.94;
-  letter-spacing: -0.065em;
+  letter-spacing: -0.055em;
 }
 
 h1 span {
@@ -187,7 +196,7 @@ h1 span {
   font-size: 0.69em;
   font-weight: 300;
   letter-spacing: 0.05em;
-  text-shadow: 0 0 34px rgba(215, 167, 183, 0.14);
+  text-shadow: 0 0 34px rgba(201, 154, 170, 0.12);
 }
 
 h1 span::after {
@@ -202,7 +211,7 @@ h1 span::after {
 
 .atelier-note {
   margin: 33px 0 30px;
-  color: rgba(245, 239, 235, 0.62);
+  color: rgba(246, 241, 239, 0.66);
   font-family: "Songti SC", "Noto Serif CJK SC", serif;
   font-size: clamp(14px, 1.28vw, 17px);
   font-weight: 300;
@@ -226,12 +235,30 @@ h1 span::after {
   background: var(--rose);
 }
 
+.atelier-signature {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 25px 0 0;
+  color: rgba(186, 169, 143, 0.48);
+  font-family: Didot, "Times New Roman", serif;
+  font-size: 9px;
+  font-style: italic;
+  letter-spacing: 0.24em;
+}
+
+.atelier-signature span {
+  width: 28px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(186, 169, 143, 0.12), rgba(186, 169, 143, 0.56));
+}
+
 .bouquet-viewport-wrap {
   position: absolute;
   top: -4%;
-  right: -7%;
+  right: -3%;
   z-index: 3;
-  width: 69%;
+  width: 66%;
   height: 96%;
   min-height: 630px;
 }
@@ -263,7 +290,7 @@ h1 span::after {
   left: 52%;
   z-index: -1;
   content: "";
-  border: 1px solid rgba(215, 167, 183, 0.085);
+  border: 1px solid rgba(201, 154, 170, 0.07);
   border-radius: 50%;
   pointer-events: none;
   transform: translate(-50%, -50%) rotate(-12deg) scaleY(0.72);
@@ -358,7 +385,7 @@ h1 span::after {
 
 .scene-controls {
   position: absolute;
-  right: 0;
+  right: 1.5%;
   bottom: 5.5%;
   z-index: 7;
   display: flex;
@@ -371,11 +398,11 @@ h1 span::after {
   align-items: center;
   gap: 8px;
   padding: 0 14px;
-  border: 1px solid rgba(245, 239, 235, 0.14);
+  border: 1px solid rgba(246, 241, 239, 0.12);
   border-radius: 999px;
-  color: rgba(245, 239, 235, 0.56);
-  background: rgba(8, 7, 10, 0.42);
-  backdrop-filter: blur(12px);
+  color: rgba(246, 241, 239, 0.57);
+  background: rgba(8, 7, 10, 0.5);
+  backdrop-filter: blur(16px);
   cursor: pointer;
   font-size: 10px;
   letter-spacing: 0.08em;
@@ -386,6 +413,12 @@ h1 span::after {
   color: var(--pearl);
   border-color: rgba(215, 167, 183, 0.44);
   background: rgba(112, 65, 82, 0.16);
+}
+
+.scene-controls button:nth-child(2) {
+  border-color: rgba(201, 154, 170, 0.27);
+  color: rgba(236, 207, 217, 0.78);
+  background: linear-gradient(120deg, rgba(137, 78, 100, 0.16), rgba(8, 7, 10, 0.46));
 }
 
 .scene-controls button:disabled {
@@ -488,6 +521,8 @@ h1 span::after {
   }
 
   .bouquet-spec { justify-content: center; }
+
+  .atelier-signature { justify-content: center; }
 
   .orbit-guide {
     right: 50%;

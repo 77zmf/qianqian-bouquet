@@ -24,6 +24,7 @@ type ParticleBuilder = {
   phases: number[];
   drifts: number[];
   scatters: number[];
+  glows: number[];
   random: () => number;
 };
 
@@ -32,6 +33,7 @@ type ParticleOptions = {
   alpha?: number;
   drift?: number;
   scatter?: number;
+  glow?: number;
 };
 
 const FLOWERS: FlowerSpec[] = [
@@ -50,6 +52,10 @@ const FLOWERS: FlowerSpec[] = [
   { position: [-1.08, 1.06, -0.8], scale: 0.86, color: 0xfff8f2, accent: 0xe4c7c0, twist: 2.3 },
   { position: [1.08, 1.05, -0.76], scale: 0.88, color: 0xe7b2c2, accent: 0xc98aa0, twist: 3.1 },
   { position: [0.03, 1.31, -1.08], scale: 0.9, color: 0xfff8f1, accent: 0xe4c4bb, twist: 0.55 },
+  { position: [-1.48, 1.78, 0.28], scale: 0.82, color: 0xe0acbd, accent: 0xb97891, twist: 1.84 },
+  { position: [1.48, 1.77, 0.32], scale: 0.84, color: 0xfff7f1, accent: 0xdec0b9, twist: 0.94 },
+  { position: [-0.02, 1.88, 0.92], scale: 0.88, color: 0xf0cbd5, accent: 0xc6889f, twist: 2.46 },
+  { position: [0.02, 0.74, -1.34], scale: 0.78, color: 0xfff8f3, accent: 0xdec2bc, twist: 1.37 },
 ];
 
 const FILLER_POSITIONS: Array<[number, number, number]> = [
@@ -68,9 +74,11 @@ const VERTEX_SHADER = /* glsl */ `
   attribute float aPhase;
   attribute vec3 aDrift;
   attribute vec3 aScatter;
+  attribute float aGlow;
 
   varying vec3 vColor;
   varying float vAlpha;
+  varying float vGlow;
 
   void main() {
     float introScatter = pow(1.0 - uReveal, 1.7) * 1.12;
@@ -80,26 +88,31 @@ const VERTEX_SHADER = /* glsl */ `
 
     vec4 viewPosition = modelViewMatrix * vec4(transformed, 1.0);
     gl_Position = projectionMatrix * viewPosition;
-    gl_PointSize = clamp(aSize * uPixelRatio * (340.0 / max(1.0, -viewPosition.z)), 1.0, 15.0);
+    gl_PointSize = clamp(aSize * uPixelRatio * (305.0 / max(1.0, -viewPosition.z)), 1.0, 12.0);
 
     vColor = color;
-    vAlpha = aAlpha * (0.76 + 0.24 * sin(aPhase + uTime * 0.45));
+    vAlpha = aAlpha * (0.88 + 0.12 * sin(aPhase + uTime * 0.42));
+    vGlow = aGlow;
   }
 `;
 
 const FRAGMENT_SHADER = /* glsl */ `
   varying vec3 vColor;
   varying float vAlpha;
+  varying float vGlow;
 
   void main() {
     vec2 centered = gl_PointCoord - vec2(0.5);
     float distanceToCenter = length(centered);
     if (distanceToCenter > 0.5) discard;
 
-    float halo = smoothstep(0.5, 0.12, distanceToCenter);
-    float core = smoothstep(0.2, 0.0, distanceToCenter);
-    float alpha = vAlpha * (halo * 0.72 + core * 0.5);
-    vec3 light = vColor * (0.8 + core * 1.18);
+    float halo = smoothstep(0.5, 0.16, distanceToCenter);
+    float core = smoothstep(0.18, 0.0, distanceToCenter);
+    float rayX = smoothstep(0.08, 0.0, abs(centered.x)) * smoothstep(0.5, 0.08, abs(centered.y));
+    float rayY = smoothstep(0.08, 0.0, abs(centered.y)) * smoothstep(0.5, 0.08, abs(centered.x));
+    float glint = max(rayX, rayY) * vGlow;
+    float alpha = vAlpha * (halo * 0.7 + core * 0.34 + glint * 0.32);
+    vec3 light = vColor * (0.66 + core * 0.84 + glint * 0.72);
     gl_FragColor = vec4(light, alpha);
   }
 `;
@@ -115,7 +128,7 @@ function mulberry32(seed: number) {
 
 function createBuilder(): ParticleBuilder {
   return {
-    positions: [], colors: [], sizes: [], alphas: [], phases: [], drifts: [], scatters: [],
+    positions: [], colors: [], sizes: [], alphas: [], phases: [], drifts: [], scatters: [], glows: [],
     random: mulberry32(0x77a18b3),
   };
 }
@@ -142,6 +155,7 @@ function addParticle(builder: ParticleBuilder, position: THREE.Vector3, color: T
   builder.phases.push(random() * Math.PI * 2);
   builder.drifts.push(drift.x, drift.y, drift.z);
   builder.scatters.push(scatter.x, scatter.y, scatter.z);
+  builder.glows.push(options.glow ?? 0.04);
 }
 
 function flowerQuaternion(spec: FlowerSpec) {
@@ -187,7 +201,12 @@ function addRoseParticles(builder: ParticleBuilder, spec: FlowerSpec, quality: n
         point.multiplyScalar(spec.scale).applyQuaternion(transform).add(flowerPosition);
 
         const shade = petalColor.clone().offsetHSL(0, -0.015 + random() * 0.03, -0.045 + random() * 0.09);
-        addParticle(builder, point, shade, { size: 0.052 + ringIndex * 0.004, alpha: 0.84, drift: 0.045 });
+        addParticle(builder, point, shade, {
+          size: 0.044 + ringIndex * 0.003,
+          alpha: 0.9,
+          drift: 0.04,
+          glow: ringIndex > 1 ? 0.16 : 0.08,
+        });
       }
     }
   });
@@ -203,7 +222,7 @@ function addRoseParticles(builder: ParticleBuilder, spec: FlowerSpec, quality: n
       0.22 + Math.sqrt(Math.max(0, 0.0225 - radius * radius)) * 0.55,
     );
     point.multiplyScalar(spec.scale).applyQuaternion(transform).add(flowerPosition);
-    addParticle(builder, point, centerColor, { size: 0.072, alpha: 0.96, drift: 0.035 });
+    addParticle(builder, point, centerColor, { size: 0.062, alpha: 0.98, drift: 0.03, glow: 0.55 });
   }
 }
 
@@ -275,42 +294,63 @@ function addSphereParticles(
 
 function addWrapperParticles(builder: ParticleBuilder, quality: number) {
   const random = builder.random;
-  const blush = new THREE.Color(0xd8b9c5);
-  const pearl = new THREE.Color(0xf1e8e3);
-  const addLayer = (count: number, inset: number, color: THREE.Color, alpha: number) => {
-    for (let index = 0; index < count; index += 1) {
-      const t = Math.pow(random(), 0.92);
-      const y = THREE.MathUtils.lerp(-1.52, 1.1, t);
-      const angle = random() * Math.PI * 2;
-      const radius = THREE.MathUtils.lerp(0.31, 1.73, t) * inset;
-      const ripple = Math.sin(angle * 5 + t * 8) * 0.025 * t;
-      const point = new THREE.Vector3(Math.cos(angle) * (radius + ripple), y, Math.sin(angle) * (radius + ripple));
-      addParticle(builder, point, color.clone().offsetHSL(0, 0, -0.025 + random() * 0.05), {
-        size: 0.036, alpha, drift: 0.035, scatter: 0.88,
+  const panelColors = [0xd6b8c4, 0xeadeda, 0xc89dab, 0xf2e9e4, 0xb98599, 0xe4cfd5, 0xd8bdc5];
+  const panelAngles = [-0.18, 0.72, 1.62, 2.5, 3.35, 4.22, 5.18];
+
+  panelAngles.forEach((angle, panelIndex) => {
+    const color = new THREE.Color(panelColors[panelIndex]);
+    const normal = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle));
+    const tangent = new THREE.Vector3(-Math.sin(angle), 0, Math.cos(angle));
+    const topCenter = new THREE.Vector3(normal.x * (1.42 + panelIndex % 2 * 0.08), 1.08, normal.z * (1.42 + panelIndex % 2 * 0.08));
+    const base = new THREE.Vector3(normal.x * 0.23, -1.48, normal.z * 0.23);
+    const halfWidth = 0.66 + (panelIndex % 3) * 0.08;
+    const faceCount = Math.floor(760 * quality);
+
+    for (let index = 0; index < faceCount; index += 1) {
+      const t = Math.pow(random(), 0.82);
+      const across = random() * 2 - 1;
+      const point = base.clone().lerp(topCenter, t)
+        .addScaledVector(tangent, across * halfWidth * Math.pow(t, 0.78))
+        .addScaledVector(normal, Math.sin(t * Math.PI) * (0.04 + panelIndex % 2 * 0.018));
+      point.y += Math.sin(across * Math.PI) * 0.035 * t;
+      addParticle(builder, point, color.clone().offsetHSL(0, -0.01, -0.035 + random() * 0.07), {
+        size: 0.03,
+        alpha: 0.2 + (panelIndex % 2) * 0.035,
+        drift: 0.026,
+        scatter: 0.82,
       });
     }
-  };
 
-  addLayer(Math.floor(5200 * quality), 1, blush, 0.33);
-  addLayer(Math.floor(2200 * quality), 0.91, pearl, 0.2);
-
-  const rimCount = Math.floor(900 * quality);
-  for (let index = 0; index < rimCount; index += 1) {
-    const angle = (index / rimCount) * Math.PI * 2 + (random() - 0.5) * 0.025;
-    const radius = 1.73 + (random() - 0.5) * 0.035;
-    addParticle(builder, new THREE.Vector3(Math.cos(angle) * radius, 1.1, Math.sin(angle) * radius), pearl, {
-      size: 0.048, alpha: 0.66, drift: 0.025,
+    const edgeColor = color.clone().lerp(new THREE.Color(0xfff4ee), 0.48);
+    const edgeCount = Math.floor(150 * quality);
+    [-1, 1].forEach((side) => {
+      for (let index = 0; index < edgeCount; index += 1) {
+        const t = index / Math.max(1, edgeCount - 1);
+        const point = base.clone().lerp(topCenter, t)
+          .addScaledVector(tangent, side * halfWidth * Math.pow(t, 0.78))
+          .addScaledVector(normal, Math.sin(t * Math.PI) * 0.05);
+        addParticle(builder, point, edgeColor, { size: 0.038, alpha: 0.5, drift: 0.018, glow: 0.26 });
+      }
     });
-  }
 
-  const seamCount = Math.floor(720 * quality);
-  for (let index = 0; index < seamCount; index += 1) {
-    const t = index / Math.max(1, seamCount - 1);
-    const y = THREE.MathUtils.lerp(-1.48, 1.08, t);
-    const angle = 0.34 + t * 2.8;
-    const radius = THREE.MathUtils.lerp(0.33, 1.7, t) + 0.018;
-    addParticle(builder, new THREE.Vector3(Math.cos(angle) * radius, y, Math.sin(angle) * radius), new THREE.Color(0xe9cfda), {
-      size: 0.045, alpha: 0.54, drift: 0.028,
+    const topEdgeCount = Math.floor(180 * quality);
+    for (let index = 0; index < topEdgeCount; index += 1) {
+      const across = THREE.MathUtils.lerp(-1, 1, index / Math.max(1, topEdgeCount - 1));
+      const point = topCenter.clone().addScaledVector(tangent, across * halfWidth);
+      point.y += Math.sin(across * Math.PI) * 0.04;
+      addParticle(builder, point, edgeColor, { size: 0.04, alpha: 0.56, drift: 0.018, glow: 0.32 });
+    }
+  });
+
+  const champagne = new THREE.Color(0xcbb798);
+  const spiralCount = Math.floor(620 * quality);
+  for (let index = 0; index < spiralCount; index += 1) {
+    const t = index / Math.max(1, spiralCount - 1);
+    const y = THREE.MathUtils.lerp(-1.42, 0.96, t);
+    const angle = 0.2 + t * Math.PI * 3.1;
+    const radius = THREE.MathUtils.lerp(0.28, 1.45, t);
+    addParticle(builder, new THREE.Vector3(Math.cos(angle) * radius, y, Math.sin(angle) * radius), champagne, {
+      size: 0.034, alpha: 0.38, drift: 0.02, glow: 0.28,
     });
   }
 }
@@ -379,7 +419,7 @@ function createParticleBouquet(quality: number) {
         Math.sin(angle) * (0.11 + (budIndex % 2) * 0.05),
       ));
       addSphereParticles(builder, budPosition, new THREE.Vector3(0.052, 0.052, 0.052), fillerColor, Math.floor(34 * quality), {
-        size: 0.063, alpha: 0.92, drift: 0.055,
+        size: 0.055, alpha: 0.94, drift: 0.055, glow: 0.72,
       });
     }
   });
@@ -388,7 +428,7 @@ function createParticleBouquet(quality: number) {
 
   const ribbonColor = new THREE.Color(0xc7849b);
   addSphereParticles(builder, new THREE.Vector3(0, -0.84, 0.4), new THREE.Vector3(0.23, 0.14, 0.12), ribbonColor, Math.floor(540 * quality), {
-    size: 0.052, alpha: 0.9, drift: 0.035,
+    size: 0.047, alpha: 0.9, drift: 0.035, glow: 0.14,
   });
   const ribbonCurves = [
     new THREE.CatmullRomCurve3([
@@ -408,7 +448,7 @@ function createParticleBouquet(quality: number) {
   ];
   ribbonCurves.forEach((curve, index) => {
     addTubeParticles(builder, curve, index < 2 ? 0.052 : 0.038, ribbonColor, Math.floor((index < 2 ? 620 : 420) * quality), {
-      size: 0.051, alpha: 0.88, drift: 0.04,
+      size: 0.045, alpha: 0.9, drift: 0.04, glow: 0.18,
     });
   });
 
@@ -426,6 +466,7 @@ function createParticleBouquet(quality: number) {
       alpha: 0.25 + builder.random() * 0.32,
       drift: 0.22,
       scatter: 0.45,
+      glow: 0.9,
     });
   }
 
@@ -437,6 +478,7 @@ function createParticleBouquet(quality: number) {
   geometry.setAttribute("aPhase", new THREE.Float32BufferAttribute(builder.phases, 1));
   geometry.setAttribute("aDrift", new THREE.Float32BufferAttribute(builder.drifts, 3));
   geometry.setAttribute("aScatter", new THREE.Float32BufferAttribute(builder.scatters, 3));
+  geometry.setAttribute("aGlow", new THREE.Float32BufferAttribute(builder.glows, 1));
   geometry.computeBoundingSphere();
 
   const material = new THREE.ShaderMaterial({
@@ -447,9 +489,9 @@ function createParticleBouquet(quality: number) {
     vertexShader: VERTEX_SHADER,
     fragmentShader: FRAGMENT_SHADER,
     transparent: true,
-    depthWrite: false,
+    depthWrite: true,
     depthTest: true,
-    blending: THREE.AdditiveBlending,
+    blending: THREE.NormalBlending,
   });
   const points = new THREE.Points(geometry, material);
   points.position.y = -0.35;
@@ -494,7 +536,7 @@ export function BouquetExperience() {
       renderer.setClearColor(0x000000, 0);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.12;
+      renderer.toneMappingExposure = 1.08;
       mount.appendChild(renderer.domElement);
 
       const { points, material, count } = createParticleBouquet(quality);
@@ -539,7 +581,7 @@ export function BouquetExperience() {
 
       composer = new EffectComposer(renderer);
       composer.addPass(new RenderPass(scene, camera));
-      composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.48, 0.62, 0.78));
+      composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.3, 0.5, 0.88));
       composer.addPass(new OutputPass());
 
       const resize = () => {
@@ -660,14 +702,14 @@ export function BouquetExperience() {
 
       <section className="atelier-hero" aria-labelledby="bouquet-title">
         <div className="atelier-copy">
-          <p className="edition"><span>ONE OF ONE</span> A particle bouquet</p>
+          <p className="edition"><span>ONE OF ONE</span> A bouquet made of light</p>
           <h1 id="bouquet-title">
             歪歪
             <span>七夕快乐</span>
           </h1>
           <p className="atelier-note">
-            把温柔化作万千微光。<br />
-            从每一个角度，聚成只为你盛开的花。
+            把想念藏进万千微光。<br />
+            即使散开，也会重新奔向你。
           </p>
           <div className="bouquet-spec">
             <span>{pointCount ? `${Math.round(pointCount / 1000)}K PARTICLES` : "PARTICLE BOUQUET"}</span>
@@ -676,6 +718,7 @@ export function BouquetExperience() {
             <i />
             <span>FOREVER</span>
           </div>
+          <p className="atelier-signature"><span /> JUST FOR WAIWAI</p>
         </div>
 
         <div className="bouquet-viewport-wrap">
@@ -705,7 +748,7 @@ export function BouquetExperience() {
       </section>
 
       <footer className="atelier-footer">
-        <p>PEARL · BLUSH · POINT CLOUD</p>
+        <p>PEARL · DUSTY ROSE · CHAMPAGNE</p>
         <p>拖动查看完整花束 · 双指缩放</p>
       </footer>
     </main>
