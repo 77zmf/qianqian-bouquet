@@ -39,25 +39,19 @@ type ParticleOptions = {
 };
 
 const FLOWERS: FlowerSpec[] = [
-  { position: [0, 2.48, 0], scale: 0.92, color: 0xf1c3c1, accent: 0xc87376, twist: 0.2 },
-  { position: [-0.78, 2.13, 0.16], scale: 0.96, color: 0xf1c3c1, accent: 0xc87376, twist: 1.1 },
-  { position: [0, 2.12, 0.48], scale: 1.04, color: 0xf1c3c1, accent: 0xc87376, twist: 2.2 },
-  { position: [0.8, 2.12, 0.14], scale: 0.96, color: 0xffeee8, accent: 0xd88e8a, twist: 0.7 },
-  { position: [-1.34, 1.72, -0.06], scale: 0.92, color: 0xf1c3c1, accent: 0xc87376, twist: 1.6 },
-  { position: [-0.5, 1.7, 0.58], scale: 1.09, color: 0xffeee8, accent: 0xd88e8a, twist: 2.7 },
-  { position: [0.48, 1.7, 0.62], scale: 1.1, color: 0xf1c3c1, accent: 0xc87376, twist: 0.4 },
-  { position: [1.34, 1.72, -0.04], scale: 0.92, color: 0xf1c3c1, accent: 0xc87376, twist: 2.9 },
-  { position: [-1.62, 1.22, -0.22], scale: 0.86, color: 0xffeee8, accent: 0xd88e8a, twist: 0.9 },
-  { position: [-0.96, 1.17, 0.48], scale: 1, color: 0xf1c3c1, accent: 0xc87376, twist: 1.9 },
-  { position: [-0.18, 1.12, 0.82], scale: 1.12, color: 0xf1c3c1, accent: 0xc87376, twist: 0.1 },
-  { position: [0.66, 1.14, 0.66], scale: 1.04, color: 0xffeee8, accent: 0xd88e8a, twist: 1.2 },
-  { position: [1.42, 1.22, 0.16], scale: 0.9, color: 0xf1c3c1, accent: 0xc87376, twist: 2.3 },
-  { position: [-1.24, 1.05, -0.78], scale: 0.84, color: 0xf1c3c1, accent: 0xc87376, twist: 3.1 },
-  { position: [-0.48, 1.04, -1.04], scale: 0.86, color: 0xffeee8, accent: 0xd88e8a, twist: 0.55 },
-  { position: [0.3, 1.05, -1.1], scale: 0.84, color: 0xf1c3c1, accent: 0xc87376, twist: 1.84 },
-  { position: [1.04, 1.08, -0.76], scale: 0.84, color: 0xffeee8, accent: 0xd88e8a, twist: 0.94 },
-  { position: [-0.56, 1.62, -0.74], scale: 0.86, color: 0xffeee8, accent: 0xd88e8a, twist: 2.46 },
-  { position: [0.54, 1.62, -0.72], scale: 0.87, color: 0xf1c3c1, accent: 0xc87376, twist: 1.37 },
+  { position: [0, 2.45, 0], scale: 0.88, color: 0xf1c3c1, accent: 0xc87376, twist: 0.2 },
+  { position: [0, 1.84, 0.8], scale: 0.94, color: 0xffeee8, accent: 0xd88e8a, twist: 1.1 },
+  { position: [0.76, 1.84, 0.25], scale: 0.92, color: 0xf1c3c1, accent: 0xc87376, twist: 2.2 },
+  { position: [0.47, 1.84, -0.65], scale: 0.9, color: 0xffeee8, accent: 0xd88e8a, twist: 0.7 },
+  { position: [-0.47, 1.84, -0.65], scale: 0.9, color: 0xf1c3c1, accent: 0xc87376, twist: 1.6 },
+  { position: [-0.76, 1.84, 0.25], scale: 0.92, color: 0xf1c3c1, accent: 0xc87376, twist: 2.7 },
+  { position: [0, 1.16, 1.18], scale: 0.96, color: 0xf1c3c1, accent: 0xc87376, twist: 0.4 },
+  { position: [0.92, 1.16, 0.74], scale: 0.93, color: 0xffeee8, accent: 0xd88e8a, twist: 2.9 },
+  { position: [1.15, 1.16, -0.26], scale: 0.9, color: 0xf1c3c1, accent: 0xc87376, twist: 0.9 },
+  { position: [0.51, 1.16, -1.06], scale: 0.88, color: 0xffeee8, accent: 0xd88e8a, twist: 1.9 },
+  { position: [-0.51, 1.16, -1.06], scale: 0.88, color: 0xf1c3c1, accent: 0xc87376, twist: 0.1 },
+  { position: [-1.15, 1.16, -0.26], scale: 0.9, color: 0xffeee8, accent: 0xd88e8a, twist: 1.2 },
+  { position: [-0.92, 1.16, 0.74], scale: 0.93, color: 0xf1c3c1, accent: 0xc87376, twist: 2.3 },
 ];
 
 const FILLER_POSITIONS: Array<[number, number, number]> = [
@@ -88,7 +82,7 @@ const VERTEX_SHADER = /* glsl */ `
   }
 
   void main() {
-    float introScatter = pow(1.0 - uReveal, 1.7) * 0.38;
+    float introScatter = pow(1.0 - uReveal, 1.7) * 0.08;
     float scatterStrength = introScatter + uDisperse;
     float pulse = 1.0 + sin(uTime * 1.9635) * 0.03;
     vec3 transformed = position * (1.0 + (pulse - 1.0) * aPulse) + aScatter * scatterStrength;
@@ -119,7 +113,7 @@ const FRAGMENT_SHADER = /* glsl */ `
     vec2 centered = gl_PointCoord - vec2(0.5);
     float squareCore = 1.0 - max(abs(centered.x), abs(centered.y)) * 2.0;
     float alpha = vAlpha * (0.84 + smoothstep(0.0, 0.72, squareCore) * 0.16);
-    vec3 light = vColor * (0.78 + vGlow * 0.18);
+    vec3 light = vColor * (0.96 + vGlow * 0.16);
     gl_FragColor = vec4(light, alpha);
   }
 `;
@@ -133,10 +127,10 @@ function mulberry32(seed: number) {
   };
 }
 
-function createBuilder(): ParticleBuilder {
+function createBuilder(seed = 0x77a18b3): ParticleBuilder {
   return {
     positions: [], colors: [], sizes: [], alphas: [], phases: [], drifts: [], scatters: [], glows: [], pulses: [],
-    random: mulberry32(0x77a18b3),
+    random: mulberry32(seed),
   };
 }
 
@@ -168,11 +162,8 @@ function addParticle(builder: ParticleBuilder, position: THREE.Vector3, color: T
 
 function flowerQuaternion(spec: FlowerSpec) {
   const position = new THREE.Vector3(...spec.position);
-  const outward = new THREE.Vector3(
-    position.x * 0.3,
-    0.2 + Math.max(0, position.y - 1.25) * 0.1,
-    0.82 + position.z * 0.2,
-  );
+  const outward = new THREE.Vector3(position.x, Math.max(0.18, (position.y - 1.02) * 0.62), position.z);
+  if (Math.hypot(position.x, position.z) < 0.12) outward.z = 0.7;
   if (outward.lengthSq() < 0.12) outward.set(0, 0.24, 1);
   return new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), outward.normalize());
 }
@@ -184,16 +175,17 @@ function addRoseParticles(builder: ParticleBuilder, spec: FlowerSpec, quality: n
   const palePink = new THREE.Color(0xf1c3c1);
   const dustyPink = new THREE.Color(0xe3a5a2);
   const deepCoral = new THREE.Color(0xc87376);
+  const shadowCoral = new THREE.Color(0xa94f60);
   const flowerTint = new THREE.Color(spec.color);
   const accentTint = new THREE.Color(spec.accent);
   const transform = flowerQuaternion(spec);
-  const flowerPosition = new THREE.Vector3(...spec.position);
+  const flowerPosition = new THREE.Vector3();
   const rings = [
-    { count: 17, radius: 0.28, width: 0.78, height: 0.72, tilt: -0.02, z: -0.14, samples: 70, haze: 0.16, color: warmWhite.clone().lerp(flowerTint, 0.2) },
-    { count: 14, radius: 0.21, width: 0.69, height: 0.67, tilt: 0.18, z: -0.04, samples: 72, haze: 0.135, color: creamPink.clone().lerp(flowerTint, 0.22) },
-    { count: 11, radius: 0.15, width: 0.57, height: 0.6, tilt: 0.4, z: 0.06, samples: 75, haze: 0.11, color: palePink.clone().lerp(flowerTint, 0.18) },
-    { count: 8, radius: 0.09, width: 0.45, height: 0.52, tilt: 0.66, z: 0.15, samples: 78, haze: 0.082, color: dustyPink.clone().lerp(accentTint, 0.24) },
-    { count: 5, radius: 0.04, width: 0.33, height: 0.43, tilt: 0.9, z: 0.23, samples: 82, haze: 0.06, color: deepCoral.clone().lerp(accentTint, 0.3) },
+    { count: 17, radius: 0.22, width: 0.62, height: 0.58, tilt: -0.02, z: -0.12, samples: 18, haze: 0.075, color: warmWhite.clone().lerp(flowerTint, 0.22) },
+    { count: 14, radius: 0.17, width: 0.56, height: 0.55, tilt: 0.2, z: -0.03, samples: 20, haze: 0.064, color: creamPink.clone().lerp(flowerTint, 0.24) },
+    { count: 11, radius: 0.12, width: 0.47, height: 0.5, tilt: 0.42, z: 0.06, samples: 22, haze: 0.052, color: palePink.clone().lerp(flowerTint, 0.2) },
+    { count: 8, radius: 0.072, width: 0.38, height: 0.43, tilt: 0.68, z: 0.14, samples: 24, haze: 0.04, color: dustyPink.clone().lerp(accentTint, 0.26) },
+    { count: 5, radius: 0.03, width: 0.29, height: 0.36, tilt: 0.92, z: 0.21, samples: 26, haze: 0.03, color: deepCoral.clone().lerp(accentTint, 0.32) },
   ];
 
   rings.forEach((ring, ringIndex) => {
@@ -214,7 +206,7 @@ function addRoseParticles(builder: ParticleBuilder, spec: FlowerSpec, quality: n
         point.applyAxisAngle(new THREE.Vector3(1, 0, 0), ring.tilt);
         point.applyAxisAngle(new THREE.Vector3(0, 0, 1), angle - Math.PI / 2);
         point.add(new THREE.Vector3(Math.cos(angle) * ring.radius, Math.sin(angle) * ring.radius, ring.z));
-        return point.multiplyScalar(spec.scale).applyQuaternion(transform).add(flowerPosition);
+        return point.multiplyScalar(spec.scale * 0.72).applyQuaternion(transform).add(flowerPosition);
       };
 
       for (let sampleIndex = 0; sampleIndex < sampleCount; sampleIndex += 1) {
@@ -225,43 +217,81 @@ function addRoseParticles(builder: ParticleBuilder, spec: FlowerSpec, quality: n
         point.add(randomUnitVector(random).multiplyScalar(diffusion));
         const shade = petalColor.clone().offsetHSL(0, -0.015 + random() * 0.025, -0.045 + random() * 0.09);
         addParticle(builder, point, shade, {
-          size: 0.019 + random() * 0.009,
-          alpha: 0.38 + ringIndex * 0.045,
-          drift: 0.018 + ring.haze * 0.16,
+          size: 0.024 + random() * 0.012,
+          alpha: 0.38 + ringIndex * 0.055,
+          drift: 0.01 + ring.haze * 0.08,
           glow: 0.03 + random() * 0.11,
         });
-        if (random() < 0.2) {
+        if (random() < 0.07) {
           const mistPoint = point.clone().add(
             randomUnitVector(random).multiplyScalar(ring.haze * (0.32 + Math.pow(random(), 0.48))),
           );
           addParticle(builder, mistPoint, shade.clone().lerp(warmWhite, 0.34), {
             size: 0.014 + random() * 0.007,
-            alpha: 0.1 + random() * 0.08,
-            drift: 0.07 + ring.haze * 0.18,
+            alpha: 0.07 + random() * 0.06,
+            drift: 0.035 + ring.haze * 0.08,
             glow: 0.02,
           });
         }
       }
+
+      const edgeColor = [
+        new THREE.Color(0xdfaaa8),
+        new THREE.Color(0xd98f91),
+        deepCoral,
+        new THREE.Color(0xb85c69),
+        shadowCoral,
+      ][ringIndex];
+      const edgeSamples = Math.max(5, Math.floor((8 + ringIndex) * quality));
+      for (let edgeIndex = 0; edgeIndex < edgeSamples; edgeIndex += 1) {
+        const progress = edgeIndex / Math.max(1, edgeSamples - 1);
+        [-0.96, 0.96].forEach((side) => {
+          const edgePoint = createPetalPoint(side, 0.12 + progress * 0.84);
+          edgePoint.add(randomUnitVector(random).multiplyScalar(random() * 0.008));
+          addParticle(builder, edgePoint, edgeColor, {
+            size: 0.038 + random() * 0.014,
+            alpha: 0.86 + ringIndex * 0.025,
+            drift: 0.018,
+            glow: 0.04,
+          });
+        });
+      }
+
+      const lipSamples = Math.max(4, Math.floor((6 + ringIndex) * quality));
+      for (let lipIndex = 0; lipIndex < lipSamples; lipIndex += 1) {
+        const u = THREE.MathUtils.lerp(-0.88, 0.88, lipIndex / Math.max(1, lipSamples - 1));
+        const lipPoint = createPetalPoint(u, 0.96);
+        lipPoint.add(randomUnitVector(random).multiplyScalar(random() * 0.006));
+        addParticle(builder, lipPoint, edgeColor.clone().lerp(warmWhite, ringIndex < 2 ? 0.22 : 0.05), {
+          size: 0.04 + random() * 0.014,
+          alpha: 0.9,
+          drift: 0.016,
+          glow: 0.05,
+        });
+      }
     }
   });
 
-  const centerColor = deepCoral.clone().lerp(accentTint, 0.24);
-  const centerCount = Math.floor(340 * quality);
+  const centerColor = shadowCoral.clone().lerp(accentTint, 0.22);
+  const centerCount = Math.floor(250 * quality);
+  const centerPointsPerArm = Math.max(1, Math.ceil(centerCount / 5));
   for (let index = 0; index < centerCount; index += 1) {
-    const radius = Math.sqrt(random()) * 0.17;
-    const angle = index * 2.39996 + spec.twist;
+    const arm = index % 5;
+    const progress = Math.floor(index / 5) / Math.max(1, centerPointsPerArm - 1);
+    const radius = 0.018 + progress * 0.15;
+    const angle = spec.twist + arm * (Math.PI * 2 / 5) + progress * Math.PI * 3.4;
     const point = new THREE.Vector3(
       Math.cos(angle) * radius,
       Math.sin(angle) * radius,
-      0.21 + Math.sqrt(Math.max(0, 0.0289 - radius * radius)) * 0.6,
+      0.22 + Math.cos(progress * Math.PI) * 0.025,
     );
-    point.multiplyScalar(spec.scale).applyQuaternion(transform).add(flowerPosition);
-    point.add(randomUnitVector(random).multiplyScalar(Math.pow(random(), 2.4) * 0.07));
+    point.multiplyScalar(spec.scale * 0.78).applyQuaternion(transform).add(flowerPosition);
+    point.add(randomUnitVector(random).multiplyScalar(random() * 0.014));
     addParticle(builder, point, centerColor, {
-      size: 0.019 + random() * 0.009,
-      alpha: 0.56,
-      drift: 0.035,
-      glow: 0.08 + random() * 0.12,
+      size: 0.033 + random() * 0.012,
+      alpha: 0.92,
+      drift: 0.018,
+      glow: 0.07 + random() * 0.1,
     });
   }
 }
@@ -432,15 +462,34 @@ function addTubeParticles(
   }
 }
 
+function createParticleGeometry(builder: ParticleBuilder) {
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(builder.positions, 3));
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(builder.colors, 3));
+  geometry.setAttribute("aSize", new THREE.Float32BufferAttribute(builder.sizes, 1));
+  geometry.setAttribute("aAlpha", new THREE.Float32BufferAttribute(builder.alphas, 1));
+  geometry.setAttribute("aPhase", new THREE.Float32BufferAttribute(builder.phases, 1));
+  geometry.setAttribute("aDrift", new THREE.Float32BufferAttribute(builder.drifts, 3));
+  geometry.setAttribute("aScatter", new THREE.Float32BufferAttribute(builder.scatters, 3));
+  geometry.setAttribute("aGlow", new THREE.Float32BufferAttribute(builder.glows, 1));
+  geometry.setAttribute("aPulse", new THREE.Float32BufferAttribute(builder.pulses, 1));
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
 function createParticleBouquet(quality: number) {
-  const builder = createBuilder();
+  const builder = createBuilder(0x31c9a72);
+  const flowerBuilders = FLOWERS.map((spec, flowerIndex) => {
+    const flowerBuilder = createBuilder(0x77a18b3 + flowerIndex * 0x1f123bb);
+    addRoseParticles(flowerBuilder, spec, quality);
+    return { flowerBuilder, spec };
+  });
   const tie = new THREE.Vector3(0, -0.82, 0);
   const stemColor = new THREE.Color(0x74464d);
   const leafColor = new THREE.Color(0xa7a79f);
   const fillerColor = new THREE.Color(0xffeee8);
 
   FLOWERS.forEach((spec, flowerIndex) => {
-    addRoseParticles(builder, spec, quality);
     const stemEnd = new THREE.Vector3(...spec.position).add(new THREE.Vector3(0, -0.16, 0));
     addCylinderParticles(builder, tie, stemEnd, 0.026, stemColor, Math.floor(150 * quality), {
       size: 0.023, alpha: 0.42, drift: 0.1, glow: 0.03,
@@ -494,7 +543,6 @@ function createParticleBouquet(quality: number) {
   });
 
   addFoliageCloud(builder, quality);
-  addGuideFrameParticles(builder, quality);
 
   const ribbonColor = new THREE.Color(0xf7ddd8);
   addSphereParticles(builder, new THREE.Vector3(0, -0.84, 0.4), new THREE.Vector3(0.23, 0.14, 0.12), ribbonColor, Math.floor(540 * quality), {
@@ -540,18 +588,6 @@ function createParticleBouquet(quality: number) {
     });
   }
 
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(builder.positions, 3));
-  geometry.setAttribute("color", new THREE.Float32BufferAttribute(builder.colors, 3));
-  geometry.setAttribute("aSize", new THREE.Float32BufferAttribute(builder.sizes, 1));
-  geometry.setAttribute("aAlpha", new THREE.Float32BufferAttribute(builder.alphas, 1));
-  geometry.setAttribute("aPhase", new THREE.Float32BufferAttribute(builder.phases, 1));
-  geometry.setAttribute("aDrift", new THREE.Float32BufferAttribute(builder.drifts, 3));
-  geometry.setAttribute("aScatter", new THREE.Float32BufferAttribute(builder.scatters, 3));
-  geometry.setAttribute("aGlow", new THREE.Float32BufferAttribute(builder.glows, 1));
-  geometry.setAttribute("aPulse", new THREE.Float32BufferAttribute(builder.pulses, 1));
-  geometry.computeBoundingSphere();
-
   const material = new THREE.ShaderMaterial({
     vertexColors: true,
     uniforms: {
@@ -564,9 +600,39 @@ function createParticleBouquet(quality: number) {
     depthTest: true,
     blending: THREE.NormalBlending,
   });
-  const points = new THREE.Points(geometry, material);
-  points.position.y = -0.35;
-  return { points, material, count: builder.sizes.length };
+
+  const bouquet = new THREE.Group();
+  const geometries: THREE.BufferGeometry[] = [];
+  let count = 0;
+
+  const guideBuilder = createBuilder(0x4147c61);
+  addGuideFrameParticles(guideBuilder, quality);
+  const guideGeometry = createParticleGeometry(guideBuilder);
+  const guidePoints = new THREE.Points(guideGeometry, material);
+  guidePoints.renderOrder = -2;
+  bouquet.add(guidePoints);
+  geometries.push(guideGeometry);
+  count += guideBuilder.sizes.length;
+
+  const structureGeometry = createParticleGeometry(builder);
+  const structurePoints = new THREE.Points(structureGeometry, material);
+  structurePoints.renderOrder = 0;
+  bouquet.add(structurePoints);
+  geometries.push(structureGeometry);
+  count += builder.sizes.length;
+
+  flowerBuilders.forEach(({ flowerBuilder, spec }) => {
+    const flowerGeometry = createParticleGeometry(flowerBuilder);
+    const flowerPoints = new THREE.Points(flowerGeometry, material);
+    flowerPoints.position.set(...spec.position);
+    flowerPoints.renderOrder = 1;
+    bouquet.add(flowerPoints);
+    geometries.push(flowerGeometry);
+    count += flowerBuilder.sizes.length;
+  });
+
+  bouquet.position.y = -0.35;
+  return { bouquet, material, geometries, count };
 }
 
 function easeOutCubic(value: number) {
@@ -607,12 +673,12 @@ export function BouquetExperience() {
       renderer.setClearColor(0x000000, 0);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.05;
+      renderer.toneMappingExposure = 1.16;
       mount.appendChild(renderer.domElement);
 
-      const { points, material, count } = createParticleBouquet(quality);
+      const { bouquet, material, geometries, count } = createParticleBouquet(quality);
       material.uniforms.uPixelRatio.value = pixelRatio;
-      scene.add(points);
+      scene.add(bouquet);
 
       controls = new OrbitControls(camera, renderer.domElement);
       controlsRef.current = controls;
@@ -652,7 +718,7 @@ export function BouquetExperience() {
 
       composer = new EffectComposer(renderer);
       composer.addPass(new RenderPass(scene, camera));
-      composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.26, 0.42, 0.9));
+      composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.12, 0.24, 0.94));
       composer.addPass(new OutputPass());
 
       const resize = () => {
@@ -684,7 +750,7 @@ export function BouquetExperience() {
         previousFrame = now;
         const elapsed = (now - startedAt) / 1000;
         material.uniforms.uTime.value = elapsed;
-        material.uniforms.uReveal.value = reducedMotion ? 1 : easeOutCubic(Math.min(1, elapsed / 2.8));
+        material.uniforms.uReveal.value = reducedMotion ? 1 : easeOutCubic(Math.min(1, elapsed / 1.0));
         if (scatterStartedAt >= 0) {
           const progress = Math.min(1, (now - scatterStartedAt) / 1850);
           material.uniforms.uDisperse.value = Math.sin(progress * Math.PI) * 1.05;
@@ -715,7 +781,7 @@ export function BouquetExperience() {
         controlsRef.current = null;
         scatterRef.current = null;
         composer?.dispose();
-        points.geometry.dispose();
+        geometries.forEach((geometry) => geometry.dispose());
         material.dispose();
         renderer?.dispose();
         renderer?.domElement.remove();
@@ -791,7 +857,7 @@ export function BouquetExperience() {
         </div>
 
         <div className="bouquet-viewport-wrap">
-          <p className="bloom-index" aria-hidden="true">19 / DIFFUSION FIELD STUDIES</p>
+          <p className="bloom-index" aria-hidden="true">13 / RADIAL BLOOM STUDIES</p>
           <div className="bouquet-viewport" ref={mountRef} aria-label="完全由粒子组成的可旋转三维花束" />
           <div className={`scene-loader ${ready ? "is-hidden" : ""}`} aria-live="polite">
             <span />
