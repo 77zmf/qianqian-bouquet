@@ -160,59 +160,93 @@ function addParticle(builder: ParticleBuilder, position: THREE.Vector3, color: T
 
 function flowerQuaternion(spec: FlowerSpec) {
   const position = new THREE.Vector3(...spec.position);
-  const outward = new THREE.Vector3(position.x * 0.48, 0.22 + Math.max(0, position.y - 1.25) * 0.12, position.z);
+  const outward = new THREE.Vector3(
+    position.x * 0.3,
+    0.2 + Math.max(0, position.y - 1.25) * 0.1,
+    0.82 + position.z * 0.2,
+  );
   if (outward.lengthSq() < 0.12) outward.set(0, 0.24, 1);
   return new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), outward.normalize());
 }
 
 function addRoseParticles(builder: ParticleBuilder, spec: FlowerSpec, quality: number) {
   const random = builder.random;
-  const baseColor = new THREE.Color(spec.color);
-  const accentColor = new THREE.Color(spec.accent);
+  const baseColor = new THREE.Color(spec.color).lerp(new THREE.Color(0xf8f2f5), 0.18);
+  const accentColor = new THREE.Color(spec.accent).lerp(new THREE.Color(0xd8a8b9), 0.34);
   const transform = flowerQuaternion(spec);
   const flowerPosition = new THREE.Vector3(...spec.position);
   const rings = [
-    { count: 16, radius: 0.21, width: 0.67, height: 0.65, tilt: 0.03, z: -0.1, samples: 42 },
-    { count: 12, radius: 0.15, width: 0.55, height: 0.59, tilt: 0.28, z: 0.02, samples: 48 },
-    { count: 8, radius: 0.1, width: 0.42, height: 0.5, tilt: 0.58, z: 0.12, samples: 56 },
-    { count: 5, radius: 0.045, width: 0.31, height: 0.4, tilt: 0.88, z: 0.2, samples: 64 },
+    { count: 15, radius: 0.22, width: 0.75, height: 0.69, tilt: -0.04, z: -0.12, samples: 38 },
+    { count: 12, radius: 0.15, width: 0.6, height: 0.62, tilt: 0.22, z: 0.01, samples: 42 },
+    { count: 8, radius: 0.09, width: 0.46, height: 0.54, tilt: 0.54, z: 0.13, samples: 48 },
+    { count: 5, radius: 0.04, width: 0.33, height: 0.44, tilt: 0.82, z: 0.22, samples: 54 },
   ];
 
   rings.forEach((ring, ringIndex) => {
     for (let petalIndex = 0; petalIndex < ring.count; petalIndex += 1) {
       const angle = (petalIndex / ring.count) * Math.PI * 2 + spec.twist + ringIndex * 0.37;
-      const petalColor = baseColor.clone().lerp(accentColor, Math.min(0.7, ringIndex * 0.13 + (petalIndex % 4) * 0.08));
+      const petalColor = baseColor.clone()
+        .lerp(accentColor, Math.min(0.58, ringIndex * 0.1 + (petalIndex % 4) * 0.055))
+        .lerp(new THREE.Color(0xf8eef2), 0.2);
       const sampleCount = Math.max(12, Math.floor(ring.samples * quality));
+      const irregularity = 0.94 + Math.sin(petalIndex * 7.3 + spec.twist) * 0.055;
 
-      for (let sampleIndex = 0; sampleIndex < sampleCount; sampleIndex += 1) {
-        const v = Math.pow(random(), 0.88);
-        const u = random() * 2 - 1;
-        const widthProfile = Math.pow(Math.sin(Math.PI * Math.min(0.98, v * 0.94 + 0.035)), 0.72);
-        const irregularity = 0.94 + Math.sin(petalIndex * 7.3 + spec.twist) * 0.055;
+      const createPetalPoint = (u: number, v: number) => {
+        const widthProfile = Math.pow(Math.sin(Math.PI * Math.min(0.98, v * 0.94 + 0.035)), 0.68);
         const x = u * widthProfile * ring.width * 0.5 * irregularity;
         const y = v * ring.height * irregularity;
-        const edgeCurl = Math.pow(Math.abs(u), 2.1) * 0.1 * v;
-        const cup = Math.cos(u * Math.PI * 0.5) * Math.sin(v * Math.PI) * 0.16 + edgeCurl;
-        const tipCurl = Math.pow(Math.max(0, v - 0.72), 2) * 1.15;
+        const edgeCurl = Math.pow(Math.abs(u), 1.8) * 0.13 * v;
+        const cup = Math.cos(u * Math.PI * 0.5) * Math.sin(v * Math.PI) * 0.19 + edgeCurl;
+        const tipCurl = Math.pow(Math.max(0, v - 0.7), 2) * 1.3;
         const point = new THREE.Vector3(x, y, cup - tipCurl);
         point.applyAxisAngle(new THREE.Vector3(1, 0, 0), ring.tilt);
         point.applyAxisAngle(new THREE.Vector3(0, 0, 1), angle - Math.PI / 2);
         point.add(new THREE.Vector3(Math.cos(angle) * ring.radius, Math.sin(angle) * ring.radius, ring.z));
-        point.multiplyScalar(spec.scale).applyQuaternion(transform).add(flowerPosition);
+        return point.multiplyScalar(spec.scale).applyQuaternion(transform).add(flowerPosition);
+      };
 
+      for (let sampleIndex = 0; sampleIndex < sampleCount; sampleIndex += 1) {
+        const v = Math.pow(random(), 0.88);
+        const u = random() * 2 - 1;
         const shade = petalColor.clone().offsetHSL(0, -0.015 + random() * 0.03, -0.045 + random() * 0.09);
-        addParticle(builder, point, shade, {
-          size: 0.044 + ringIndex * 0.003,
-          alpha: 0.9,
-          drift: 0.04,
-          glow: ringIndex > 1 ? 0.16 : 0.08,
+        addParticle(builder, createPetalPoint(u, v), shade, {
+          size: 0.03 + ringIndex * 0.002,
+          alpha: 0.27,
+          drift: 0.028,
+          glow: 0.04,
         });
       }
+
+      const edgeCount = Math.max(8, Math.floor(16 * quality));
+      [-0.98, 0.98].forEach((u) => {
+        for (let index = 0; index < edgeCount; index += 1) {
+          const v = 0.04 + (index / Math.max(1, edgeCount - 1)) * 0.93;
+          addParticle(builder, createPetalPoint(u, v), petalColor.clone().lerp(new THREE.Color(0xe6dde4), 0.5), {
+            size: 0.035,
+            alpha: 0.82,
+            drift: 0.018,
+            glow: 0.2,
+          });
+        }
+      });
+
+      [-0.72, -0.36, 0, 0.36, 0.72].forEach((u) => {
+        const veinCount = Math.max(6, Math.floor(9 * quality));
+        for (let index = 0; index < veinCount; index += 1) {
+          const v = 0.12 + (index / Math.max(1, veinCount - 1)) * 0.76;
+          addParticle(builder, createPetalPoint(u, v), petalColor.clone().lerp(new THREE.Color(0xbfc0c8), 0.38), {
+            size: 0.025,
+            alpha: 0.52,
+            drift: 0.016,
+            glow: 0.08,
+          });
+        }
+      });
     }
   });
 
-  const centerColor = accentColor.clone().lerp(new THREE.Color(0xd7b691), 0.28);
-  const centerCount = Math.floor(160 * quality);
+  const centerColor = accentColor.clone().lerp(new THREE.Color(0xe2c7aa), 0.34);
+  const centerCount = Math.floor(72 * quality);
   for (let index = 0; index < centerCount; index += 1) {
     const radius = Math.sqrt(random()) * 0.15;
     const angle = index * 2.39996 + spec.twist;
@@ -222,7 +256,30 @@ function addRoseParticles(builder: ParticleBuilder, spec: FlowerSpec, quality: n
       0.22 + Math.sqrt(Math.max(0, 0.0225 - radius * radius)) * 0.55,
     );
     point.multiplyScalar(spec.scale).applyQuaternion(transform).add(flowerPosition);
-    addParticle(builder, point, centerColor, { size: 0.062, alpha: 0.98, drift: 0.03, glow: 0.55 });
+    addParticle(builder, point, centerColor, { size: 0.038, alpha: 0.72, drift: 0.025, glow: 0.28 });
+  }
+
+  const stamenCount = Math.floor(30 * quality);
+  for (let stamenIndex = 0; stamenIndex < stamenCount; stamenIndex += 1) {
+    const angle = (stamenIndex / stamenCount) * Math.PI * 2 + spec.twist;
+    const length = 0.15 + random() * 0.09;
+    const steps = 7;
+    for (let step = 0; step < steps; step += 1) {
+      const t = step / (steps - 1);
+      const point = new THREE.Vector3(
+        Math.cos(angle) * length * t,
+        Math.sin(angle) * length * t,
+        0.22 + t * 0.2 - t * t * 0.045,
+      );
+      point.multiplyScalar(spec.scale).applyQuaternion(transform).add(flowerPosition);
+      addParticle(builder, point, centerColor, { size: 0.027, alpha: 0.74, drift: 0.02, glow: 0.2 });
+    }
+    const tip = new THREE.Vector3(
+      Math.cos(angle) * length,
+      Math.sin(angle) * length,
+      0.375,
+    ).multiplyScalar(spec.scale).applyQuaternion(transform).add(flowerPosition);
+    addParticle(builder, tip, new THREE.Color(0xecd9be), { size: 0.048, alpha: 0.9, drift: 0.028, glow: 0.68 });
   }
 }
 
@@ -261,17 +318,27 @@ function addLeafParticles(
 ) {
   const random = builder.random;
   const quaternion = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.clone().normalize());
-  for (let index = 0; index < count; index += 1) {
-    const v = random();
-    const u = random() * 2 - 1;
+  const createLeafPoint = (u: number, v: number) => {
     const width = Math.pow(Math.sin(v * Math.PI), 0.74) * 0.2 * scale;
-    const point = new THREE.Vector3(
+    return new THREE.Vector3(
       u * width,
       v * 0.72 * scale,
       Math.cos(u * Math.PI * 0.5) * Math.sin(v * Math.PI) * 0.08 * scale,
     ).applyQuaternion(quaternion).add(anchor);
-    addParticle(builder, point, color.clone().offsetHSL(0, 0, -0.035 + random() * 0.07), {
-      size: 0.046, alpha: 0.74, drift: 0.065,
+  };
+  for (let index = 0; index < count; index += 1) {
+    const v = random();
+    const u = random() * 2 - 1;
+    addParticle(builder, createLeafPoint(u, v), color.clone().offsetHSL(0, 0, -0.035 + random() * 0.07), {
+      size: 0.028, alpha: 0.2, drift: 0.05,
+    });
+  }
+
+  const veinCount = Math.max(12, Math.floor(count * 0.22));
+  for (let index = 0; index < veinCount; index += 1) {
+    const v = index / Math.max(1, veinCount - 1);
+    addParticle(builder, createLeafPoint(0, v), color.clone().lerp(new THREE.Color(0xc4c9c8), 0.3), {
+      size: 0.027, alpha: 0.58, drift: 0.03, glow: 0.08,
     });
   }
 }
@@ -314,8 +381,8 @@ function addWrapperParticles(builder: ParticleBuilder, quality: number) {
         .addScaledVector(normal, Math.sin(t * Math.PI) * (0.04 + panelIndex % 2 * 0.018));
       point.y += Math.sin(across * Math.PI) * 0.035 * t;
       addParticle(builder, point, color.clone().offsetHSL(0, -0.01, -0.035 + random() * 0.07), {
-        size: 0.03,
-        alpha: 0.2 + (panelIndex % 2) * 0.035,
+        size: 0.023,
+        alpha: 0.11 + (panelIndex % 2) * 0.025,
         drift: 0.026,
         scatter: 0.82,
       });
@@ -489,7 +556,7 @@ function createParticleBouquet(quality: number) {
     vertexShader: VERTEX_SHADER,
     fragmentShader: FRAGMENT_SHADER,
     transparent: true,
-    depthWrite: true,
+    depthWrite: false,
     depthTest: true,
     blending: THREE.NormalBlending,
   });
@@ -536,7 +603,7 @@ export function BouquetExperience() {
       renderer.setClearColor(0x000000, 0);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.08;
+      renderer.toneMappingExposure = 1.13;
       mount.appendChild(renderer.domElement);
 
       const { points, material, count } = createParticleBouquet(quality);
@@ -581,7 +648,7 @@ export function BouquetExperience() {
 
       composer = new EffectComposer(renderer);
       composer.addPass(new RenderPass(scene, camera));
-      composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.3, 0.5, 0.88));
+      composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.38, 0.54, 0.84));
       composer.addPass(new OutputPass());
 
       const resize = () => {
@@ -702,30 +769,39 @@ export function BouquetExperience() {
 
       <section className="atelier-hero" aria-labelledby="bouquet-title">
         <div className="atelier-copy">
-          <p className="edition"><span>ONE OF ONE</span> A bouquet made of light</p>
+          <p className="edition"><span>PARAMETRIC BLOOM</span> A bouquet written in light</p>
           <h1 id="bouquet-title">
             歪歪
             <span>七夕快乐</span>
           </h1>
           <p className="atelier-note">
-            把想念藏进万千微光。<br />
-            即使散开，也会重新奔向你。
+            把花瓣写进光里。<br />
+            像冰一样通透，像喜欢一样温柔。
           </p>
           <div className="bouquet-spec">
-            <span>{pointCount ? `${Math.round(pointCount / 1000)}K PARTICLES` : "PARTICLE BOUQUET"}</span>
+            <span>{pointCount ? `${Math.round(pointCount / 1000)}K LIGHT PARTICLES` : "PARTICLE VEIL"}</span>
             <i />
             <span>360° BLOOM</span>
             <i />
-            <span>FOREVER</span>
+            <span>ICE-PINK VEIL</span>
           </div>
-          <p className="atelier-signature"><span /> JUST FOR WAIWAI</p>
+          <p className="atelier-signature"><span /> CODED FOR WAIWAI</p>
         </div>
 
         <div className="bouquet-viewport-wrap">
+          <div className="parametric-code" aria-hidden="true">
+            <span>petal(u, v) = bloom · curve(u, v)</span>
+            <span>alpha = glass · edge + soft_light</span>
+            <span>for layer in range(19):</span>
+            <span>&nbsp;&nbsp;flower.append(petal.rotate(θ))</span>
+            <span>particles.seek(target, tenderness)</span>
+            <span>render(歪歪, forever=True)</span>
+          </div>
+          <p className="bloom-index" aria-hidden="true">19 / PARAMETRIC PETAL STUDIES</p>
           <div className="bouquet-viewport" ref={mountRef} aria-label="完全由粒子组成的可旋转三维花束" />
           <div className={`scene-loader ${ready ? "is-hidden" : ""}`} aria-live="polite">
             <span />
-            <p>正在让微光聚成花束</p>
+            <p>正在让光长成花瓣</p>
           </div>
           {failed && <p className="webgl-fallback">你的设备暂时无法显示 3D 粒子花束，请换一个现代浏览器打开。</p>}
           <div className="orbit-guide" aria-hidden="true">
@@ -748,7 +824,7 @@ export function BouquetExperience() {
       </section>
 
       <footer className="atelier-footer">
-        <p>PEARL · DUSTY ROSE · CHAMPAGNE</p>
+        <p>PETAL(u,v) · PARTICLE VEIL · 360°</p>
         <p>拖动查看完整花束 · 双指缩放</p>
       </footer>
     </main>
