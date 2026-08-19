@@ -6,9 +6,9 @@ export async function generateMetadata(): Promise<Metadata> {
   const requestHeaders = await headers();
   const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host") ?? "localhost:3000";
   const protocol = requestHeaders.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  const imageUrl = `${protocol}://${host}/og.png`;
+  const imageUrl = `${protocol}://${host}/og-v2.png`;
   const title = "给陈紫依的七夕花束";
-  const description = "一束不会凋谢的白粉电子花束，送给陈紫依。";
+  const description = "万千微光聚成一束不会凋谢的粒子花，送给陈紫依。";
 
   return {
     title,
@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description,
       type: "website",
-      images: [{ url: imageUrl, width: 1732, height: 908, alt: "陈紫依，七夕快乐" }],
+      images: [{ url: imageUrl, width: 1731, height: 909, alt: "陈紫依，七夕快乐" }],
     },
     twitter: {
       card: "summary_large_image",
