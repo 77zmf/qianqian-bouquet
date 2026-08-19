@@ -388,6 +388,12 @@ h1 span::after {
   background: rgba(112, 65, 82, 0.16);
 }
 
+.scene-controls button:disabled {
+  color: rgba(245, 239, 235, 0.28);
+  border-color: rgba(245, 239, 235, 0.08);
+  cursor: wait;
+}
+
 .scene-controls button:focus-visible {
   outline: 2px solid var(--blush);
   outline-offset: 4px;
@@ -510,6 +516,18 @@ h1 span::after {
   .atelier-copy { padding-top: 508px; }
   .bouquet-spec { gap: 9px; font-size: 7px; }
   .scene-controls { bottom: -5px; }
+
+  .scene-controls {
+    width: calc(100vw - 42px);
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .scene-controls button {
+    height: 33px;
+    padding: 0 10px;
+    font-size: 9px;
+  }
 
   .atelier-note { letter-spacing: 0.07em; }
 }
