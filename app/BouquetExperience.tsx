@@ -380,17 +380,17 @@ export function BouquetExperience() {
       <div className="orbital orbital--two" aria-hidden="true" />
 
       <header className="site-header">
-        <div className="monogram" aria-hidden="true">Z</div>
+        <div className="monogram" aria-hidden="true">W</div>
         <p>QIXI · 2026</p>
         <div className="header-line" />
-        <p>FOR CHEN ZIYI</p>
+        <p>FOR WAIWAI</p>
       </header>
 
       <section className="hero-shell" aria-labelledby="love-title">
         <div className="editorial-copy">
           <p className="kicker"><span>07 / 07</span> A bouquet of light</p>
           <h1 id="love-title">
-            陈紫依
+            歪歪
             <span>七夕快乐</span>
           </h1>
           <p className="love-note">
@@ -403,7 +403,7 @@ export function BouquetExperience() {
             <i aria-hidden="true">↗</i>
           </button>
 
-          <p className="private-signature">只为陈紫依盛开</p>
+          <p className="private-signature">只为歪歪盛开</p>
         </div>
 
         <button
