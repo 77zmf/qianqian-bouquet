@@ -6,9 +6,9 @@ export async function generateMetadata(): Promise<Metadata> {
   const requestHeaders = await headers();
   const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host") ?? "localhost:3000";
   const protocol = requestHeaders.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  const imageUrl = `${protocol}://${host}/og-v3.png`;
+  const imageUrl = `${protocol}://${host}/og-v4.png`;
   const title = "给歪歪的七夕花束";
-  const description = "万千微光聚成一束不会凋谢的粒子花，送给歪歪。";
+  const description = "一束可以从每个角度欣赏的 3D 七夕花束，送给歪歪。";
 
   return {
     title,
