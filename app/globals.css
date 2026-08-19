@@ -1,13 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --ink: #07090a;
-  --pearl: #f4eff2;
-  --pearl-soft: #cbc8ce;
-  --blush: #d8abbc;
-  --rose: #ad768d;
-  --champagne: #c5af91;
-  --ice: #c8cbd3;
+  --ink: #080609;
+  --pearl: #f1d8d3;
+  --pearl-soft: #cdb8b3;
+  --blush: #d1938f;
+  --rose: #c97875;
+  --champagne: #e8b2ad;
 }
 
 * { box-sizing: border-box; }
@@ -30,9 +29,9 @@ button { font: inherit; }
   isolation: isolate;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 73% 48%, rgba(113, 72, 91, 0.19), transparent 39%),
-    radial-gradient(circle at 7% 2%, rgba(213, 215, 224, 0.06), transparent 23%),
-    linear-gradient(124deg, #060708 0%, #090b0d 52%, #120d12 100%);
+    radial-gradient(ellipse at 73% 48%, rgba(121, 67, 72, 0.17), transparent 39%),
+    radial-gradient(circle at 7% 2%, rgba(232, 178, 173, 0.05), transparent 23%),
+    linear-gradient(124deg, #060407 0%, #080609 54%, #10080b 100%);
 }
 
 .atelier::before {
@@ -77,7 +76,7 @@ button { font: inherit; }
   width: 37vw;
   height: 58vh;
   opacity: 0.1;
-  background: #b47791;
+  background: #c97875;
 }
 
 .atelier-glow--pearl {
@@ -283,26 +282,6 @@ h1 span::after {
   height: 100%;
   outline: none;
   touch-action: none;
-}
-
-.parametric-code {
-  position: absolute;
-  top: 17%;
-  left: 6%;
-  z-index: 1;
-  display: flex;
-  width: 62%;
-  flex-direction: column;
-  padding: 22px 25px;
-  border-left: 1px solid rgba(200, 203, 211, 0.08);
-  color: rgba(200, 203, 211, 0.12);
-  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  font-size: 10px;
-  line-height: 2.25;
-  letter-spacing: 0.035em;
-  mask-image: linear-gradient(100deg, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.2) 76%, transparent);
-  pointer-events: none;
-  transform: perspective(760px) rotateY(10deg) rotateZ(-2deg);
 }
 
 .bloom-index {
@@ -534,14 +513,6 @@ h1 span::after {
   .bouquet-viewport-wrap::before { width: min(125vw, 600px); }
   .bouquet-viewport-wrap::after { width: min(90vw, 430px); }
 
-  .parametric-code {
-    top: 14%;
-    left: 4%;
-    width: 72%;
-    font-size: 8px;
-    opacity: 0.78;
-  }
-
   .bloom-index { top: 10%; right: 5%; }
 
   .atelier-copy {
@@ -598,7 +569,6 @@ h1 span::after {
   .bouquet-spec { gap: 9px; font-size: 7px; }
   .bouquet-spec span:last-child { display: none; }
   .bouquet-spec i:last-of-type { display: none; }
-  .parametric-code { width: 82%; font-size: 7px; line-height: 2; }
   .bloom-index { display: none; }
   .scene-controls { bottom: -5px; }
 
