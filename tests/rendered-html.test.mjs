@@ -67,3 +67,12 @@ test("the preview and the baked light match the published bouquet", async () => 
   assert.equal(preview.readUIntLE(24, 3) + 1, 1080);
   assert.equal(preview.readUIntLE(27, 3) + 1, 1294);
 });
+
+test("the card has a fast WebP version and keeps its full-sized original", async () => {
+  const card = await file("pages-dist/qianqian.webp");
+  assert.deepEqual(card, await file("public/qianqian.webp"));
+  assert.ok(card.length < (await file("public/qianqian.png")).length / 8);
+  assert.equal(card.toString("ascii", 8, 16), "WEBPVP8 ");
+  assert.equal(card.readUInt16LE(26), 941);
+  assert.equal(card.readUInt16LE(28), 1672);
+});

@@ -283,6 +283,8 @@ article .glint { width: 13px; color:#b17462 }
 .card-button:hover { background: #b9777d20 }
 dialog[data-card="true"] { width: min(500px,94vw,calc((92svh - 54px)*.5628)); background: #171226; color: #ffe6da }
 dialog[data-card="true"] .close { background: #120b1b80; color: #fff; border-radius: 50%; right: 6px; top: 6px; width: 36px; height: 36px }
+.postcard picture { display:grid; place-items:center; background:radial-gradient(#613342, #171226 74%) }
+.postcard picture > * { grid-area: 1/1 }
 .postcard img { display:block; width:100%; height:auto; -webkit-touch-callout: default }
 .postcard p { margin: 65px 20px 24px }
 .save { display: flex; height: 44px; justify-content: space-evenly; align-items: center; font-size: 13px }

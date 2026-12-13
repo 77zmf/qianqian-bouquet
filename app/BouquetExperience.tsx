@@ -42,6 +42,7 @@ export function BouquetExperience({ base = "/" }: { base?: string }) {
   const letter = useRef<HTMLDialogElement>(null);
   const [state, setState] = useState<BouquetState | null>(null);
   const [card, setCard] = useState(false);
+  const [cardLoaded, setCardLoaded] = useState(false);
   const [cardFailed, setCardFailed] = useState(false);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -54,13 +55,21 @@ export function BouquetExperience({ base = "/" }: { base?: string }) {
       setFailed(true);
     }
     const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 12000);
+    // Keep the scene interactive on a slow connection and apply the baked
+    // light once it arrives, even if the initial wait has already expired.
+    let timer: number;
+    const initialWait = new Promise<null>(resolve => {
+      timer = window.setTimeout(() => resolve(null), 7000);
+    });
     const sky = fetch(base + gift.light, { signal: controller.signal })
       .then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)
       .finally(() => window.clearTimeout(timer));
-    Promise.all([import("./scene"), sky]).then(([{ mountScene }, exposure]) => {
+    Promise.all([import("./scene"), Promise.race([sky, initialWait])]).then(([{ mountScene }, exposure]) => {
       if (!active || !canvas.current) return;
       view.current = mountScene(canvas.current, gift.name, exposure, setState, fallback);
+      if (!exposure) {
+        sky.then(data => { if (active && data) view.current?.relight(data); });
+      }
       if (letter.current?.open) view.current.pause(true);
     }).catch(fallback);
     return () => {
@@ -121,7 +130,16 @@ export function BouquetExperience({ base = "/" }: { base?: string }) {
         <button type="button" className="close" aria-label="收起花笺" onClick={() => letter.current?.close()}><Icon name="close" /></button>
         {card ? <div className="postcard">
           {cardFailed ? <p role="status">图片没能加载，请返回花笺再试一次。</p> :
-            <picture><img src={base + gift.card} width="941" height="1672" alt={gift.title} onError={() => setCardFailed(true)} /></picture>}
+            <picture>
+              {!cardLoaded && <span role="status">正在展开花卡…</span>}
+              <img src={base + (gift.cardPreview || gift.card)} width="941" height="1672" alt={gift.title}
+                onLoad={() => setCardLoaded(true)}
+                onError={event => {
+                  const img = event.currentTarget;
+                  if (img.getAttribute("src") === base + gift.card) setCardFailed(true);
+                  else img.src = base + gift.card;
+                }} />
+            </picture>}
           <div className="save">
             <button type="button" onClick={() => setCard(false)}>返回花笺</button>
             {!cardFailed && <a download={gift.title + ".png"} href={base + gift.card}>保存原图</a>}
@@ -130,7 +148,7 @@ export function BouquetExperience({ base = "/" }: { base?: string }) {
           <Rose />
           <h2 id="dear">给{gift.name}</h2>
           {gift.letter.map(line => <p key={line}>{line}</p>)}
-          <button type="button" className="card-button" onClick={() => { setCardFailed(false); setCard(true); }}>
+          <button type="button" className="card-button" onClick={() => { setCardLoaded(false); setCardFailed(false); setCard(true); }}>
             <i className="glint" aria-hidden="true" />收下花卡
           </button>
         </article>}

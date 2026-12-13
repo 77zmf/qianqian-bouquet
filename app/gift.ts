@@ -15,5 +15,6 @@ export const gift = {
   cover: "og.png",
   preview: "bouquet.webp",
   card: "qianqian.png",
+  cardPreview: "qianqian.webp",
   light: "moonlight.bin",
 } as const;

@@ -15,6 +15,7 @@ const bundled = {
   preview: await dataUrl(gift.preview, "image/webp"),
   light: await dataUrl(gift.light, "application/octet-stream"),
   card: await dataUrl(gift.card, "image/png"),
+  cardPreview: "",
 };
 const result = await build({
   configFile: false,

@@ -222,6 +222,13 @@ export function mountScene(
 
   return {
     dispose,
+    relight(data: ArrayBuffer) {
+      const sky = geometry.getAttribute("sky");
+      if (disposed || data.byteLength !== sky.array.length) return;
+      sky.array.set(new Uint8Array(data));
+      sky.needsUpdate = true;
+      schedule();
+    },
     pause(paused: boolean) {
       hidden = paused;
       onVisibility();
