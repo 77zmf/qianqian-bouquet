@@ -1,6 +1,8 @@
 # 给千千的花
 
-[打开月光花房](https://77zmf.github.io/qianqian-bouquet/)
+[打开月光花房](https://77zmf.github.io/qianqian-bouquet/) · [打开互动相册「千千，收花啦」](https://77zmf.github.io/qianqian-bouquet/album/)
+
+在相册里左右滑动查看郁金香、小猫和芍药，点右上角保存花卡。最后一页可以旋转玫瑰、轻点看花心，或让花写下千千的名字。
 
 十三朵玫瑰，一封花笺。轻点一朵花可以靠近看花心和花瓣上的露珠，再点一次回到整束。拖动旋转，双指或滚轮缩放。「星光写名」会让花瓣散成星星，写下千千的名字，再聚回花束。音乐默认关闭。
 
@@ -27,6 +29,7 @@ GITHUB_REPOSITORY=77zmf/qianqian-bouquet npm test
 
 ## 文件
 
+- `github-pages/album/` 是 GitHub Pages 的相册入口，使用 `public/photos/` 中的三张花卡和分享封面，与首页共用 3D 场景。
 - `app/gift.ts` 集中维护称呼、花笺、标题、资源名和分享文案。
 - `app/BouquetExperience.tsx` 与 `app/Music.tsx` 管理页面交互和浏览器合成的旋律。
 - `app/botany.ts`、`app/roses.ts`、`app/foliage.ts`、`app/bouquet.ts` 生成玫瑰、枝叶、满天星和丝带。

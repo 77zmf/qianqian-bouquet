@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>千千，收花啦</title>
+  <meta name="theme-color" content="#dfeefc">
+  <meta name="description" content="给千千的三张照片，翻到最后，还有一份小礼物。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="千千，收花啦">
+  <meta property="og:description" content="给千千的三张照片，翻到最后，还有一份小礼物。">
+  <meta property="og:url" content="{{site}}album/">
+  <meta property="og:image" content="{{site}}photos/album.jpg">
+  <meta property="og:image:alt" content="头顶雏菊的小猫给千千送花">
+  <meta property="og:image:width" content="800">
+  <meta property="og:image:height" content="800">
+  <link rel="icon" href="%BASE_URL%favicon.svg">
+  <link rel="stylesheet" href="./album.css">
+</head>
+<body data-n="0">
+  <main>
+    <header>
+      <h1 lang="en">for Qianqian <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M15 27C-12 9 7-1 14 13 22-6 40 3 15 27L11 29"/></svg></h1>
+      <a id="save" aria-label="保存这张花卡" title="保存这张花卡" href="%BASE_URL%photos/tulips.webp" download="千千和郁金香.webp"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></a>
+      <button hidden id="rotate" aria-label="暂停旋转"><svg viewBox="0 0 24 24"><path id="play" d="M8 5V19 M16 5V19"/></svg></button>
+    </header>
+    <div class="stack" aria-live="polite">
+      <figure>
+        <img draggable="false" data-name="千千和郁金香" alt="蓝天下的粉色郁金香，写着千千" fetchpriority="high" src="%BASE_URL%photos/tulips.webp">
+        <figcaption>给你一束郁金香。<br>蓝天是顺手打包的。<svg viewBox="0 0 50 46" aria-hidden="true"><path d="M7 26C18 23 19 20 21 4Q23 22 36 23 24 25 22 41 20 23 7 26ZM33 10Q39 10 40 3 40 10 47 10 41 10 40 17 39 10 33 10Z"/></svg></figcaption>
+      </figure>
+      <figure hidden>
+        <img draggable="false" data-name="小猫来送花" alt="头顶小雏菊的金色长毛猫给千千送花" src="%BASE_URL%photos/cat.webp">
+        <figcaption>让它去给你送花，<br>它先挑走了一朵。<svg viewBox="0 0 50 46" aria-hidden="true"><path d="M10 19C11 10 20 20 16 24Q10 27 10 19M19 9C24 2 29 12 25 16Q20 19 19 9M31 10C36 3 41 12 36 17Q29 21 31 10M40 21C47 12 48 24 42 27Q36 28 40 21M14 34C16 31 21 19 27 20Q32 20 40 34C44 46 32 38 26 39C18 39 9 44 14 34Z"/></svg></figcaption>
+      </figure>
+      <figure hidden>
+        <img draggable="false" data-name="写给千千" alt="夜里拍的粉色芍药，花间夹着千千的名字" src="%BASE_URL%photos/peonies.webp">
+        <figcaption>卡片上想写点什么。<br>写完你的名字，就够了。<svg viewBox="0 0 50 46" aria-hidden="true"><path d="M23 40C-12 17 11-4 22 18 34-7 61 9 23 40L19 42M14 17Q12 14 11 19"/></svg></figcaption>
+      </figure>
+      <figure id="last" hidden>
+        <div class="scene"><img alt="十三朵玫瑰" fetchpriority="low" src="%BASE_URL%bouquet.webp"><strong hidden>千千</strong><canvas aria-label="轻点玫瑰看特写，拖动可旋转花束"></canvas><span>正在准备花束…</span></div>
+        <figcaption>这束花，是我用代码种的。<button id="sign" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M1 13Q10 13 11 2Q12 13 21 13Q12 14 11 23Q10 14 1 13ZM19 1V7M16 4H22"/></svg><span>让花写下你的名字</span></button></figcaption>
+      </figure>
+    </div>
+    <nav aria-label="翻看相册">
+      <button id="prev" aria-label="上一张"><svg viewBox="0 0 32 32"><path d="M28 15Q15 14 4 17M14 7 3 17Q9 19 15 25"/></svg></button>
+      <div class="thumbs">
+        <button aria-label="蓝天郁金香" aria-current="true"><span class="tile"></span></button>
+        <button aria-label="小猫送花"><span class="tile"></span></button>
+        <button aria-label="夜拍芍药"><span class="tile"></span></button>
+        <button aria-label="打开最后的礼物"><span class="tile"><svg viewBox="0 0 28 28"><path d="M3 11H25V15H3ZM5 15V25H23V15M14 11V25M14 11C-2 9 8-6 14 11ZM14 11C15-4 30 7 14 11Z"/></svg></span></button>
+      </div>
+      <button id="next" aria-label="下一张"><svg viewBox="0 0 32 32"><path d="M4 16Q16 17 28 14M17 5 29 14Q22 19 17 25"/></svg></button>
+    </nav>
+  </main>
+  <script type="module" src="./album.ts"></script>
+</body>
+</html>

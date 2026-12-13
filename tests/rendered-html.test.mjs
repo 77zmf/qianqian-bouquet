@@ -76,3 +76,24 @@ test("the card has a fast WebP version and keeps its full-sized original", async
   assert.equal(card.readUInt16LE(26), 941);
   assert.equal(card.readUInt16LE(28), 1672);
 });
+
+test("album publishes the three photos, gift and a separate share card", async () => {
+  const html = (await file("pages-dist/album/index.html")).toString();
+  const prefix = process.env.GITHUB_REPOSITORY ? `/${repo}/` : "/";
+  assert.ok(html.includes("<title>千千，收花啦</title>"));
+  assert.ok(html.includes(`"og:url" content="${site}album/"`));
+  assert.ok(html.includes(`"og:image" content="${site}photos/album.jpg"`));
+  assert.match(html, /小猫送花/);
+  assert.match(html, /让花写下你的名字/);
+  assert.doesNotMatch(html, /小狗|@photo|%BASE_URL%|\{\{|file:\/\//);
+  const images = Array.from(html.matchAll(/<img [^>]*src="([^"]+)"/g), m => m[1]);
+  assert.deepEqual(images, ["photos/tulips.webp", "photos/cat.webp", "photos/peonies.webp", "bouquet.webp"]
+    .map(path => prefix + path));
+  for (const [, path] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
+    assert.ok(path.startsWith(prefix), path);
+    assert.ok((await file("pages-dist/" + path.slice(prefix.length))).length > 0);
+  }
+  const cover = await file("pages-dist/photos/album.jpg");
+  assert.deepEqual(cover, await file("public/photos/album.jpg"));
+  assert.equal(cover.readUInt16BE(0), 0xffd8);
+});

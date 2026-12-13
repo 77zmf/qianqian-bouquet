@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { gift } from "./app/gift";
@@ -20,5 +21,14 @@ export default defineConfig({
     },
   ],
   publicDir: "../public",
-  build: { outDir: "../pages-dist", emptyOutDir: true },
+  build: {
+    outDir: "../pages-dist",
+    emptyOutDir: true,
+    rolldownOptions: {
+      input: {
+        index: resolve("github-pages/index.html"),
+        album: resolve("github-pages/album/index.html"),
+      },
+    },
+  },
 });
