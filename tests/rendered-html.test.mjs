@@ -1,91 +1,53 @@
 import assert from "node:assert/strict";
-import { access, readFile, readdir } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-const developmentPreviewMeta =
-  /<meta(?=[^>]*\bname=["']codex-preview["'])(?=[^>]*\bcontent=["']development["'])[^>]*>/i;
-const templateRoot = new URL("../", import.meta.url);
-const previewRoot = new URL("../app/_sites-preview/", import.meta.url);
+const file = path => readFile(new URL("../" + path, import.meta.url));
+const title = "给千千的花";
+const [owner, repo] = (process.env.GITHUB_REPOSITORY || "77zmf/qianqian-bouquet").split("/");
+const site = `https://${owner.toLowerCase()}.github.io/${repo}/`;
 
-async function render() {
-  const workerUrl = new URL("../dist/server/index.js", import.meta.url);
-  workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
-  const { default: worker } = await import(workerUrl.href);
-
-  return worker.fetch(
-    new Request("http://localhost/", {
-      headers: { accept: "text/html" },
-    }),
-    {
-      ASSETS: {
-        fetch: async () => new Response("Not found", { status: 404 }),
-      },
-    },
-    {
-      waitUntil() {},
-      passThroughOnException() {},
-    },
+test("server renders the dedication and a usable invitation before WebGL starts", async () => {
+  const { default: worker } = await import("../dist/server/index.js");
+  const response = await worker.fetch(
+    new Request("https://example.org/", { headers: { accept: "text/html" } }),
+    { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } },
+    { waitUntil() {}, passThroughOnException() {} },
   );
-}
-
-test("server-renders the starter loading skeleton", async () => {
-  const response = await render();
   assert.equal(response.status, 200);
-  assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
-
+  assert.match(response.headers.get("content-type"), /^text\/html/);
   const html = await response.text();
-  assert.match(html, developmentPreviewMeta);
-  assert.match(html, /<title>Your site is taking shape<\/title>/i);
-  assert.match(html, /Building your site/);
-  assert.match(html, /Your site is taking shape/);
-  assert.match(
-    html,
-    /Your first version will appear here automatically when it’s ready\./,
-  );
-  assert.doesNotMatch(html, /Codex/);
-  assert.match(html, /react-loading-skeleton/);
-  assert.match(html, /role="status"/);
+  assert.ok(html.includes(`<title>${title}</title>`));
+  assert.match(html, /<h1[^>]*>千千/);
+  for (const word of ["拆开花笺", "For Qianqian", "月光花房", "roses.png", "og.png"]) {
+    assert.ok(html.includes(word), word);
+  }
 });
 
-test("keeps the loading skeleton scoped and disposable", async () => {
-  const [preview, css, page, layout, packageJson, files] = await Promise.all([
-    readFile(new URL("SkeletonPreview.tsx", previewRoot), "utf8"),
-    readFile(new URL("preview.css", previewRoot), "utf8"),
-    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../package.json", import.meta.url), "utf8"),
-    readdir(previewRoot),
-  ]);
+test("Pages contains complete sharing tags and works under a repository path", async () => {
+  const html = (await file("pages-dist/index.html")).toString();
+  assert.ok(html.includes(`<title>${title}</title>`));
+  for (const key of ["og:title", "twitter:title"]) {
+    assert.ok(html.includes(`"${key}" content="${title}"`), key);
+  }
+  assert.ok(html.includes(`"og:url" content="${site}"`));
+  assert.equal(html.split(site + "og.png").length - 1, 2);
+  assert.doesNotMatch(html, /\{\{|%BASE_URL%/);
+  const prefix = process.env.GITHUB_REPOSITORY ? `/${repo}/` : "/";
+  const paths = Array.from(html.matchAll(/(?:src|href)="([^"]+)"/g), match => match[1]);
+  assert.ok(paths.length >= 4);
+  for (const path of paths) {
+    assert.ok(path.startsWith(prefix), path);
+    assert.ok((await file("pages-dist/" + path.slice(prefix.length))).length > 0);
+  }
+});
 
-  assert.deepEqual(files.sort(), ["SkeletonPreview.tsx", "preview.css"]);
-  assert.match(preview, /from "react-loading-skeleton"/);
-  assert.match(preview, /baseColor="#eceae7"/);
-  assert.match(preview, /highlightColor="#f9f8f6"/);
-  assert.match(preview, /duration=\{2\.8\}/);
-  assert.match(preview, /sites-skeleton-search-placeholder/);
-  assert.match(packageJson, /"react-loading-skeleton": "3\.5\.0"/);
-
-  const shellIndex = preview.indexOf('className="sites-skeleton-shell"');
-  const statusIndex = preview.indexOf('className="sites-skeleton-status"');
-  assert.ok(shellIndex >= 0 && statusIndex > shellIndex);
-  assert.match(css, /position:\s*fixed/);
-  assert.match(css, /inset:\s*0/);
-  assert.match(css, /opacity:\s*0\.52/);
-  assert.match(css, /prefers-reduced-motion:\s*reduce/);
-  assert.doesNotMatch(css, /#020617|canvas|pets|progress/i);
-  assert.doesNotMatch(
-    preview,
-    /loading-spinner|status-mark|status-progress|canvas|cookie|random/i,
-  );
-
-  assert.match(page, /export const metadata:\s*Metadata/);
-  assert.match(page, /"codex-preview": "development"/);
-  assert.match(page, /<SkeletonPreview \/>/);
-  assert.match(layout, /title:\s*"Starter Project"/);
-  assert.doesNotMatch(layout, /codex-preview|_sites-preview|themeColor|\bViewport\b/);
-  assert.doesNotMatch(css, /(^|\s)(html|body)\s*\{/m);
-
-  await assert.rejects(
-    access(new URL("public/_sites-preview", templateRoot)),
-  );
+test("share card and fallback are real, distinct PNGs packaged with Pages", async () => {
+  for (const [name, width, height] of [["og.png", 1200, 630], ["roses.png", 966, 1024]]) {
+    const png = await file("pages-dist/" + name);
+    assert.deepEqual(png, await file("public/" + name));
+    assert.equal(png.toString("ascii", 1, 4), "PNG");
+    assert.equal(png.readUInt32BE(16), width);
+    assert.equal(png.readUInt32BE(20), height);
+  }
 });
