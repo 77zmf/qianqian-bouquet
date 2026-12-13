@@ -21,7 +21,12 @@
     <title>{{title}}</title>
   </head>
   <body>
-    <div id="root"><noscript><h1>{{title}}</h1><p>{{description}}</p><img src="%BASE_URL%roses.png" width="320" alt="{{title}}" /></noscript></div>
+    <div id="root" style="background:{{theme}}">
+      <div style="color:#ffe6de;display:grid;place-content:center;justify-items:center;min-height:100svh">
+        <p style="font:1.5rem serif;letter-spacing:.18em">{{title}}</p>
+        <img src="%BASE_URL%bouquet.webp" fetchpriority="high" style="max-height:73svh;max-width:96vw" alt="{{title}}" />
+      </div>
+    </div>
     <script type="module" src="/main.tsx"></script>
   </body>
 </html>

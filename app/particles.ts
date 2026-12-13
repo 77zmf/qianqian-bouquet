@@ -1,14 +1,6 @@
 import * as THREE from "three";
 
-// All stars share a single draw call. Positions are in bouquet space.
-export function seededRandom(seed: number) {
-  return () => {
-    let value = seed += 0x6d2b79f5;
-    value = Math.imul(value ^ (value >>> 15), value | 1);
-    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
-    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
-  };
-}
+import { seededRandom } from "./botany";
 
 export class Stardust {
   random = seededRandom(93217);
@@ -85,12 +77,14 @@ export function starlight() {
       void main() {
         float phase = spec.z;
         float wave = sin(clockTime * 1.6 + phase);
-        vec3 p = position + 0.007 * vec3(wave, cos(clockTime + phase), sin(phase));
+        float airborne = step(0.,spec.y);
+        vec3 p = position + mix(.006,.068,airborne) * vec3(wave, cos(clockTime * .64 + phase), sin(phase));
+        float illuminated = mix(smoothstep(.0,.075,writing), 1., airborne);
         vec4 mv = modelViewMatrix * vec4(p, 1.);
         vec4 clip = projectionMatrix * mv;
         vec2 aim = letter * min(1., aspect) * vec2(1. / aspect, 1.);
         // Leave a few sparks floating around the strokes.
-        float trace = writing * step(0.28, phase);
+        float trace = writing * step(0.08, phase);
         vec2 uv = mix(clip.xy / clip.w, aim, trace);
         float angle = phase * 19. + scatter * 1.4;
         uv += vec2(cos(angle) / aspect, sin(angle)) * scatter * (0.15 + phase * 0.18);
@@ -102,7 +96,7 @@ export function starlight() {
         float depth = clamp(.96 + mv.z * .095 + length(cameraPosition) * .095, .55, 1.1);
         float vignette = 1. - smoothstep(.8, 1., max(abs(uv.x),abs(uv.y)));
         light = vec4(tint * depth * (.97 + sparkle * .32),
-                     mix(spec.y, .42, trace) * (.93 + wave * .07) * (1. - .82 * scatter) * mix(1., vignette, min(1., scatter * 3.)));
+                     illuminated * mix(abs(spec.y), .58, trace) * (.93 + wave * .07) * (1. - .86 * scatter) * mix(1., vignette, max(airborne,min(1., scatter*3.))));
       }
     `,
     fragmentShader: /* glsl */ `
@@ -115,4 +109,32 @@ export function starlight() {
       }
     `,
   });
+}
+
+export const fireflies = 185;
+
+export function starCloud(surface: THREE.BufferGeometry, name: string, density: number) {
+  const dust = new Stardust();
+  const positions = surface.getAttribute("position");
+  const tints = surface.getAttribute("color");
+  const pearl = new THREE.Color(0xffedc8);
+  const p = new THREE.Vector3();
+  const color = new THREE.Color();
+  for (let i = 0; i < 39000 * density; i++) {
+    const k = Math.floor(dust.random() * positions.count);
+    p.fromBufferAttribute(positions, k);
+    color.fromBufferAttribute(tints, k).lerp(pearl, .2 + .4*dust.random());
+    dust.add(p, color, 1.9, -.88, .009);
+  }
+  for (let i = 0; i < fireflies; i++) {
+    const angle = dust.random() * 2 * Math.PI;
+    const r = 1.5 + dust.random() * 1.4;
+    p.set(Math.cos(angle) * r, dust.random() * 4.3 - 1.65, Math.sin(angle) * r * .67);
+    dust.add(p, pearl, .9 + 2.6 * dust.random(), .28 + dust.random() * .6);
+  }
+  const geometry = dust.geometry();
+  writeName(geometry, name);
+  const stars = new THREE.Points(geometry, starlight());
+  stars.frustumCulled = false;
+  return stars;
 }

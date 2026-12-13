@@ -13,5 +13,7 @@ export const gift = {
   ],
   theme: "#0e1023",
   cover: "og.png",
-  preview: "roses.png",
+  preview: "bouquet.webp",
+  card: "qianqian.png",
+  light: "moonlight.bin",
 } as const;

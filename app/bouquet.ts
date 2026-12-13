@@ -1,44 +1,57 @@
-import { CatmullRomCurve3, Color, Points, Vector3 } from "three";
-import { Stardust, starlight, writeName } from "./particles";
-import { addRoses, addSprigs } from "./roses";
+import { CatmullRomCurve3, Color, Vector3 as V } from "three";
+import { Surfaces, part } from "./botany";
+import { addRoses } from "./roses";
+import { addFoliage } from "./foliage";
 
-function addRibbon(dust: Stardust, density: number) {
-  const rand = dust.random;
-  const pink = new Color(0xff90ac);
-  const cream = new Color(0xffe0c8);
-  for (const s of [-1, 1]) {
-    const loops = [
-      [[0,-.97,.25],[.43,-.7,.36],[.78,-.66,.24],[.83,-.88,.28],[.51,-1.08,.39],[0,-.97,.25]],
-      [[0,-.97,.25],[.3,-1.26,.31],[.38,-1.76,.36],[.67,-2.04 + s * .18,.08]],
-    ];
-    for (const nodes of loops) {
-      const path = new CatmullRomCurve3(nodes.map(([x,y,z]) => new Vector3(x*s,y,z)));
-      for (let j = 0; j < 1800 * density; j++) {
-        const t = rand();
-        const edge = j % 5 === 0;
-        const offset = edge ? (j % 2 ? 1 : -1) : rand() * 2 - 1;
-        const tangent = path.getTangentAt(t);
-        const cross = new Vector3(-tangent.y, tangent.x, 0).normalize().applyAxisAngle(tangent, t * 4.4);
-        const point = path.getPointAt(t).addScaledVector(cross, offset * .088);
-        dust.add(point, edge ? cream : pink, edge ? 1.95 : 1.6, edge ? .96 : .71, .019);
-      }
-    }
-  }
-  for (let i = 0; i < 790 * density; i++) {
-    const p = new Vector3().setFromSphericalCoords(1, Math.acos(rand() * 2 - 1), rand() * Math.PI * 2);
-    p.multiply(new Vector3(.16,.12,.12)).add(new Vector3(0,-.97,.27));
-    dust.add(p, pink.clone().lerp(cream, rand()), 1.8, .78);
-  }
+const silk = new Color(0xf59a9e);
+
+function ribbon(mesh: Surfaces, path: V[], width: number, twists: number[], loop: boolean) {
+  const curve = new CatmullRomCurve3(path);
+  mesh.patch(part.silk, 14, 62, (u, v) => {
+    const t = loop ? v : v * (1 - .053 * (1 - Math.abs(u)) * v ** 13);
+    const center = curve.getPoint(t);
+    const along = curve.getTangent(t);
+    const cross = new V(-along.y, along.x, 0).normalize();
+    const phase = t * (twists.length - 1);
+    const i = Math.min(Math.floor(phase), twists.length-2);
+    const angle = twists[i] + (twists[i+1] - twists[i]) * (.5 - .5 * Math.cos((phase - i) * Math.PI));
+    cross.applyAxisAngle(along, angle);
+    const normal = along.clone().cross(cross);
+    const flare = loop ? .33 + .77 * Math.sin(Math.PI*v) ** .64 : .5 + .55 * Math.min(1, v * 4);
+    const crease = .19 * Math.sin(6*u+t*3) * (Math.exp(-v*6) + (loop ? Math.exp((v-1)*6) : 0)) + .052 * Math.cos(8*u + 4*t);
+    center.addScaledVector(cross, u * width * flare).addScaledVector(normal, width * (u*u * .21 + crease));
+    return [center, silk];
+  });
 }
 
-export function createBouquet(name: string, density: number) {
-  const dust = new Stardust();
-  addSprigs(dust, density);
-  const petals = addRoses(dust, density);
-  addRibbon(dust, density);
-  const geometry = dust.geometry();
-  writeName(geometry, name);
-  const flowers = new Points(geometry, starlight());
-  flowers.frustumCulled = false;
-  return { flowers, petals };
+function tieBow(mesh: Surfaces) {
+  mesh.patch(part.silk, 38, 18, (u,v) => {
+    const a = u * Math.PI;
+    const r = .27 + .013*Math.cos(13*v + 2*a) + .025*v*v;
+    return [new V(r*Math.cos(a), -1.24 + .44*v + .024*Math.cos(a), r*Math.sin(a)), silk];
+  });
+  for (const s of [-1, 1]) {
+    const point = (x: number, y: number, z: number) => new V(s*x*(1+s*.055), y - x*s*.096 - .11, z + .08);
+    ribbon(mesh, [
+      point(.04,-.98,.26), point(.47,-.81,.27), point(.9,-.823,.18),
+      point(.98,-.945,.27), point(.76,-1.069,.42), point(.43,-1.02,.46), point(.03,-.98,.32),
+     ], .19, [-.28,.48,1.25,1.82,2.91,3.42], true);
+    ribbon(mesh, [
+      point(.04,-.97,.23), point(.36,-1.28,.35), point(.62,-1.61,.46),
+      point(.91,-1.88,.29), point(.83,-2.20 - .095*s,.27),
+    ], .198, [.3,-.24*s,.5*s,1.81*s,2.77*s], false);
+  }
+  mesh.patch(part.silk, 28, 18, (u,v) => {
+    const a = Math.PI*u;
+    const radius = (.14 + .049*Math.sin(v*Math.PI) + .022*Math.cos(15*v + Math.cos(a)));
+    return [new V(.31*(v-.5), -1.092 + Math.sin(a)*radius, .37 + Math.cos(a)*radius*.88), silk];
+  });
+}
+
+export function assemble() {
+  const surface = new Surfaces();
+  addRoses(surface);
+  addFoliage(surface);
+  tieBow(surface);
+  return surface.geometry();
 }

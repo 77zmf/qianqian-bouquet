@@ -19,7 +19,7 @@ test("server renders the dedication and a usable invitation before WebGL starts"
   const html = await response.text();
   assert.ok(html.includes(`<title>${title}</title>`));
   assert.match(html, /<h1[^>]*>千千/);
-  for (const word of ["拆开花笺", "For Qianqian", "月光花房", "roses.png", "og.png"]) {
+  for (const word of ["拆开花笺", "For Qianqian", "月光花房", "bouquet.webp", "og.png"]) {
     assert.ok(html.includes(word), word);
   }
 });
@@ -42,12 +42,28 @@ test("Pages contains complete sharing tags and works under a repository path", a
   }
 });
 
-test("share card and fallback are real, distinct PNGs packaged with Pages", async () => {
-  for (const [name, width, height] of [["og.png", 1200, 630], ["roses.png", 966, 1024]]) {
+test("share cover and portrait card are real, distinct PNGs packaged with Pages", async () => {
+  for (const [name, width, height] of [["og.png", 1200, 630], ["qianqian.png", 941, 1672]]) {
     const png = await file("pages-dist/" + name);
     assert.deepEqual(png, await file("public/" + name));
     assert.equal(png.toString("ascii", 1, 4), "PNG");
     assert.equal(png.readUInt32BE(16), width);
     assert.equal(png.readUInt32BE(20), height);
   }
+});
+
+test("the preview and the baked light match the published bouquet", async () => {
+  const { assemble } = await import("../app/bouquet.ts");
+  const { roses } = await import("../app/roses.ts");
+  assert.equal(roses.length, 13);
+  const vertices = assemble().getAttribute("position").count;
+  const light = await file("pages-dist/moonlight.bin");
+  assert.equal(light.length, 2 * vertices);
+  assert.deepEqual(light, await file("public/moonlight.bin"));
+  const preview = await file("pages-dist/bouquet.webp");
+  assert.deepEqual(preview, await file("public/bouquet.webp"));
+  assert.equal(preview.toString("ascii", 8, 12), "WEBP");
+  assert.equal(preview.toString("ascii", 12, 16), "VP8X");
+  assert.equal(preview.readUIntLE(24, 3) + 1, 1080);
+  assert.equal(preview.readUIntLE(27, 3) + 1, 1294);
 });

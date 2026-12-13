@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { gift } from "./gift";
 import { Music } from "./Music";
-import type { BouquetView } from "./scene";
+import type { BouquetState, BouquetView } from "./scene";
 
 function Rose() {
   return (
@@ -40,7 +40,9 @@ export function BouquetExperience({ base = "/" }: { base?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const view = useRef<BouquetView | null>(null);
   const letter = useRef<HTMLDialogElement>(null);
-  const [state, setState] = useState<{ rotating: boolean; writing: boolean; reduced: boolean } | null>(null);
+  const [state, setState] = useState<BouquetState | null>(null);
+  const [card, setCard] = useState(false);
+  const [cardFailed, setCardFailed] = useState(false);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     let active = true;
@@ -51,17 +53,23 @@ export function BouquetExperience({ base = "/" }: { base?: string }) {
       setState(null);
       setFailed(true);
     }
-    import("./scene").then(({ mountScene }) => {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 12000);
+    const sky = fetch(base + gift.light, { signal: controller.signal })
+      .then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)
+      .finally(() => window.clearTimeout(timer));
+    Promise.all([import("./scene"), sky]).then(([{ mountScene }, exposure]) => {
       if (!active || !canvas.current) return;
-      view.current = mountScene(canvas.current, gift.name, setState, fallback);
+      view.current = mountScene(canvas.current, gift.name, exposure, setState, fallback);
       if (letter.current?.open) view.current.pause(true);
     }).catch(fallback);
     return () => {
       active = false;
+      controller.abort();
       view.current?.dispose();
       view.current = null;
     };
-  }, []);
+  }, [base]);
   return (
     <main className="garden">
       <NightSky />
@@ -81,7 +89,7 @@ export function BouquetExperience({ base = "/" }: { base?: string }) {
           }}><Icon name="letter" />拆开花笺</button>
         </div>
         <div className="arrangement">
-          <div className="stage" data-ready={!!state}>
+          <div className="stage" data-ready={!!state} data-focused={state?.focused && !state.writing}>
             <div className="orbit" aria-hidden="true"><i className="glint"/><i className="glint"/></div>
             <div className="still" style={{ backgroundImage: `url("${base}${gift.preview}")` }} />
             <canvas ref={canvas} role="img" aria-label="十三朵粉色玫瑰扎成的星光花束" />
@@ -89,8 +97,8 @@ export function BouquetExperience({ base = "/" }: { base?: string }) {
           <div className="under">
             {state ? (
               <div role="group" aria-label="花束互动" className="controls">
-                <button type="button" onClick={() => view.current?.toggle()} aria-pressed={state.rotating}>
-                  <Icon name={state.rotating ? "pause" : "play"} />{state.rotating ? "暂停旋转" : "开始旋转"}
+                <button type="button" onClick={() => view.current?.toggle()} aria-pressed={state.focused ? undefined : state.rotating}>
+                  <Icon name={state.focused ? "reset" : state.rotating ? "pause" : "play"} />{state.focused ? "看整束花" : state.rotating ? "暂停旋转" : "开始旋转"}
                 </button>
                 <button type="button" onClick={() => view.current?.sign()} aria-pressed={state.writing}>
                   <Icon name="star"/>{state.writing ? "聚回花束" : "星光写名"}
@@ -98,18 +106,34 @@ export function BouquetExperience({ base = "/" }: { base?: string }) {
                 <button type="button" onClick={() => view.current?.reset()}><Icon name="reset" />回到正面</button>
               </div>
             ) : <p role="status">{failed ? "一束静静盛开的玫瑰" : "正在点亮星光…"}</p>}
-            {state && <p className="hint">拖动旋转<span>·</span>双指或滚轮缩放</p>}
+            {state && <div className="hint">
+              {state.writing ? <span>给{gift.name}的星光</span> :
+                <><button type="button" onClick={() => view.current?.zoom()}>{state.focused ? "轻点看整束" : "轻点玫瑰看特写"}</button>
+                  <span>·</span>拖动旋转<span>·</span><div className="touch-zoom">双指缩放</div><div className="wheel-zoom">滚轮缩放</div></>}
+            </div>}
           </div>
         </div>
       </section>
-      <dialog ref={letter} aria-labelledby="dear" onClose={() => view.current?.pause(false)}>
-        <article>
-          <button type="button" aria-label="收起花笺" onClick={() => letter.current?.close()}><Icon name="close" /></button>
+      <dialog ref={letter} data-card={card} aria-label={card ? gift.title : "给" + gift.name + "的花笺"} onClose={() => {
+        setCard(false);
+        view.current?.pause(false);
+      }}>
+        <button type="button" className="close" aria-label="收起花笺" onClick={() => letter.current?.close()}><Icon name="close" /></button>
+        {card ? <div className="postcard">
+          {cardFailed ? <p role="status">图片没能加载，请返回花笺再试一次。</p> :
+            <picture><img src={base + gift.card} width="941" height="1672" alt={gift.title} onError={() => setCardFailed(true)} /></picture>}
+          <div className="save">
+            <button type="button" onClick={() => setCard(false)}>返回花笺</button>
+            {!cardFailed && <a download={gift.title + ".png"} href={base + gift.card}>保存原图</a>}
+          </div>
+        </div> : <article>
           <Rose />
           <h2 id="dear">给{gift.name}</h2>
           {gift.letter.map(line => <p key={line}>{line}</p>)}
-          <i className="glint" aria-hidden="true" />
-        </article>
+          <button type="button" className="card-button" onClick={() => { setCardFailed(false); setCard(true); }}>
+            <i className="glint" aria-hidden="true" />收下花卡
+          </button>
+        </article>}
       </dialog>
     </main>
   );

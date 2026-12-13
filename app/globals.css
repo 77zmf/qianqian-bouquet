@@ -36,12 +36,33 @@ button:active { transform: scale(.96) }
   min-height: max(100svh, 600px);
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 68% 41%, #9249693d 0%, transparent 38%),
+    radial-gradient(ellipse at 48% -10%, #c67b5d26, transparent 50%),
+    radial-gradient(ellipse at 68% 41%, #ac537352 0%, transparent 42%),
     radial-gradient(ellipse at 75% 46%, #38306170 0%, transparent 56%),
     radial-gradient(ellipse at 12% 106%, #3420398a, transparent 53%),
     linear-gradient(138deg, #0b1022, #11132b 53%, #090b1b);
 }
 .sky { position: absolute; inset: 0; z-index: -1; pointer-events: none }
+/* Warm, out-of-focus pin lights at the edges of the night sky. */
+.sky::before {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  background:
+    radial-gradient(circle 9px at 6% 22%, #ffcb876b 45%, transparent),
+    radial-gradient(circle 16px at 5% 25%, #edac6644 55%, transparent),
+    radial-gradient(circle 62px at 5% 24%, #e294501a, transparent),
+    radial-gradient(circle 9px at 44% 19%, #febf7261 52%, transparent),
+    radial-gradient(circle 19px at 45% 22%, #ffb57025 52%, transparent),
+    radial-gradient(circle 120px at 42% 21%, #ffc7950a, transparent),
+    radial-gradient(circle 11px at 97% 52%, #ffc88e6e 35%, transparent),
+    radial-gradient(circle 24px at 95% 57%, #ffa96440 60%, transparent),
+    radial-gradient(circle 80px at 96% 56%, #ffb46020, transparent),
+    radial-gradient(circle 14px at 31% 88%, #ffd49e36 48%, transparent),
+    radial-gradient(circle 8px at 29% 86%, #f6c5996b 52%, transparent),
+    radial-gradient(circle 18px at 88% 8%, #d79ab426 58%, transparent);
+  filter: blur(3px);
+}
 .sky i {
   position: absolute;
   display: block;
@@ -166,6 +187,10 @@ h1 .glint { position: absolute; width: .21em; right: -.19em; top: -.03em; color:
 .stage { position: absolute; inset: 4% -2% 13%; isolation: isolate }
 .stage canvas,.still { display:block; position:absolute; inset:0; width:100%; height:100%; transition: opacity .6s }
 .stage canvas { cursor: grab; touch-action: none; opacity: 0 }
+.stage[data-focused="true"] canvas {
+  mask-image: radial-gradient(ellipse closest-side, #000 78%, transparent 100%);
+  cursor: zoom-out;
+}
 .stage canvas:active { cursor: grabbing }
 .stage[data-ready="true"] canvas { opacity: 1 }
 .still { background: center center / contain no-repeat; pointer-events:none }
@@ -177,7 +202,7 @@ h1 .glint { position: absolute; width: .21em; right: -.19em; top: -.03em; color:
   width: min(92%, 80vh);
   aspect-ratio: 1.6;
   transform: translate(-50%,-50%) rotate(-21deg);
-  border: 1px solid #fbcbb526;
+  border: 1px solid #fbcbb51d;
   border-radius: 50%;
   pointer-events: none;
 }
@@ -185,7 +210,7 @@ h1 .glint { position: absolute; width: .21em; right: -.19em; top: -.03em; color:
   content:"";
   position:absolute;
   inset: 4% -1%;
-  border: 1px solid #ffddde17;
+  border: 1px solid #ffddde11;
   border-radius: inherit;
   transform: rotate(39deg);
 }
@@ -224,8 +249,11 @@ h1 .glint { position: absolute; width: .21em; right: -.19em; top: -.03em; color:
 }
 .controls button:hover { background: #ffe0dd11 }
 .controls svg,.controls button:nth-child(2) { color: var(--pink) }
-.hint { font-size: 11px; letter-spacing: .12em; color: #bdb2cb }
+.hint { min-height: 23px; display: flex; align-items: center; font-size: 12px; letter-spacing: .12em; color: #bdb2cb }
+.hint button { height: 23px; color: #f8d4d4; letter-spacing: inherit }
 .hint span { padding: 0 .7em }
+.touch-zoom { display:none }
+@media (pointer: coarse), (max-width:710px) { .wheel-zoom { display:none } .touch-zoom { display:inline } }
 dialog {
   padding: 0;
   width: min(452px,91vw);
@@ -246,25 +274,36 @@ article {
   border:1px solid #b9777d52;
   font: clamp(14px,3.75vw,17px)/2 var(--song);
 }
-article button { position:absolute; right:12px; top:12px; height:42px; width:42px; color: #894655 }
+dialog .close { position:absolute; z-index: 2; right:12px; top:12px; height:42px; width:42px; color: #894655 }
 article .rose { color:#b36271; width:43px }
 article h2 { font: 400 1.78em var(--song); margin-top: 4px; letter-spacing:.14em }
 article p { white-space: pre-line; margin-top: 1.4em }
-article .glint { margin: 24px auto 0; color:#b17462 }
+article .glint { width: 13px; color:#b17462 }
+.card-button { margin-top: 26px; padding: 6px 24px; border-radius: 25px; border: 1px solid #b9777d80; font-size: .9em; color: #87384b }
+.card-button:hover { background: #b9777d20 }
+dialog[data-card="true"] { width: min(500px,94vw,calc((92svh - 54px)*.5628)); background: #171226; color: #ffe6da }
+dialog[data-card="true"] .close { background: #120b1b80; color: #fff; border-radius: 50%; right: 6px; top: 6px; width: 36px; height: 36px }
+.postcard img { display:block; width:100%; height:auto; -webkit-touch-callout: default }
+.postcard p { margin: 65px 20px 24px }
+.save { display: flex; height: 44px; justify-content: space-evenly; align-items: center; font-size: 13px }
+.save a { color: var(--pink); letter-spacing: .08em; text-decoration: none; padding: 10px }
+.save button { height: 100% }
 @media (max-width: 940px) and (min-aspect-ratio: 1/1) {
   .greeting { margin-left: 6vw }
   h1 { font-size: 10.2vw }
   .note { font-size: 1.9vw }
   .controls button { font-size: 12px; padding:0 12px }
+  .hint { font-size: 11px }
 }
 @media (max-aspect-ratio: 1/1), (max-width: 710px) {
-  .garden { background: radial-gradient(ellipse at 50% 56%,#482942 0%,#24203c 36%,#0c1023 76%) }
+  .garden { background: radial-gradient(ellipse at 50% 56%,#613342 0%,#2a203a 39%,#0c1023 76%) }
+  .sky::before { background-size: 165% 100%; background-position: 46% 0; opacity: .7 }
   header { padding: max(14px,env(safe-area-inset-top)) 6vw 0 }
   .brand { font-size: 14px; gap: 8px }
   .brand .rose { width: 26px }
   .music { font-size:11px; padding: 0 13px; height: 36px }
   .gift {
-    height: max(100svh, 690px);
+    height: max(100svh, 590px);
     padding: max(65px,calc(env(safe-area-inset-top) + 50px)) 0 max(12px,env(safe-area-inset-bottom));
     grid-template-columns: 1fr;
     grid-template-rows: max-content 1fr max-content;
@@ -284,7 +323,7 @@ article .glint { margin: 24px auto 0; color:#b17462 }
   .orbit { width: min(88%,49vh) }
   .under { bottom: 4px; gap: 6px }
   .controls button { height: 38px; padding:0 clamp(8px, 3.2vw, 19px); font-size: clamp(11px, 3.1vw, 14px); gap:.48em }
-  .hint { font-size: 10px }
+  .hint { font-size: clamp(10px, 2.9vw, 12px) }
   .open-letter {
     grid-row: 3;
     justify-self:center;
